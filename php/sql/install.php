@@ -29,9 +29,13 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-require_once __DIR__ . '/../lib/bootstrap.php';
+// bootstrap.php RETURNS the configuration, already resolved: it derives the
+// private directory from its own location and hands back Config::load() of it.
+// Taking that value is the whole point — asking Config a second time from here
+// would have to guess the directory all over again.
+/** @var \Aurel\Config $config */
+$config = require __DIR__ . '/../lib/bootstrap.php';
 
-use Aurel\Config;
 use Aurel\SqlScript;
 use Aurel\Db;
 
@@ -56,7 +60,6 @@ if ($dryRun) {
     exit(0);
 }
 
-$config = Config::load(getenv('AUREL_APP_DIR') ?: null);
 if (!$config->hasDatabase()) {
     fwrite(STDERR, "Faltan datos de conexión. Define DB_HOST, DB_NAME, DB_USER y DB_PASS,\n");
     fwrite(STDERR, "o deja config/config.php en su sitio (ver php/README.md).\n");
@@ -91,7 +94,18 @@ if ($checkOnly) {
 $applied = 0;
 foreach ($statements as $n => $statement) {
     try {
-        $pdo->exec($statement);
+        // query(), not exec(): schema.sql ends with two SELECTs against
+        // information_schema, and a result set nobody reads stays open on the
+        // connection. The next statement then dies with "Cannot execute
+        // queries while other unbuffered queries are active". Draining the
+        // cursor here keeps the file free to end with whatever SELECT is
+        // useful to run by hand in phpMyAdmin. DDL returns no rows, so for
+        // every CREATE and DROP above this is a no-op.
+        $result = $pdo->query($statement);
+        if ($result instanceof PDOStatement) {
+            $result->fetchAll();
+            $result->closeCursor();
+        }
         $applied++;
         printf("  OK   %2d. %s\n", $n + 1, SqlScript::summarise($statement));
     } catch (Throwable $e) {

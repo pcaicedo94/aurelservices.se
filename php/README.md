@@ -156,8 +156,14 @@ php -r 'echo "rate_limit_pepper = ", bin2hex(random_bytes(24)), PHP_EOL;'
 
 ## Correo
 
-PHPMailer contra `smtp.simply.com:587` con STARTTLS y la cuenta
-`info@aurelservice.se`, los mismos datos que usaba `utils/mailer.js`. Dos
+PHPMailer contra `websmtp.simply.com:587` con STARTTLS y la cuenta
+`info@aurelservice.se`, los mismos datos que usaba `utils/mailer.js`.
+
+**`websmtp`, no `smtp`.** `smtp.simply.com` atiende a los programas de correo
+de las personas y rechaza lo que sale de los propios servidores web de Simply:
+`554 5.7.1 Client host rejected: Relay from servers and automated mails are not
+allowed, use websmtp.simply.com instead`. Comprobado en el servidor el
+2026-11-28. El puerto, el cifrado y las credenciales son los mismos. Dos
 correos por envío, con el mismo contenido y la misma firma que hoy
 (`utils/emailLayout.js`): el aviso interno a `info@aurelservice.se` con
 `Reply-To` del cliente, y la confirmación al cliente.
@@ -171,6 +177,22 @@ Dos detalles:
   registrado en la columna `mail_error`.
 - la verificación del certificado TLS **no** se desactiva. Una conexión
   STARTTLS sin verificar no protege de nada.
+
+### El subdominio de pruebas no le escribe a nadie
+
+`mail_redirect_to` (o `MAIL_REDIRECT_TO`) manda **todos** los correos a esa
+dirección en lugar de al destinatario real, con el original en el asunto:
+`[staging → kund@example.com] Bokningsbekräftelse`. Es el port de
+`redirectForStaging()` de `utils/mailer.js`, así que el subdominio y el staging
+de Vercel se comportan igual. Con eso, una reserva de prueba recorre el camino
+completo —conexión SMTP real, plantilla real, fallos reales— sin tocar el buzón
+de un cliente ni el de Aurel.
+
+**En el sitio real se ignora.** `Mailer::isLiveHost()` mira el `Host` de la
+petición: en `aurelservice.se` y `www.aurelservice.se` el valor se registra en
+el log y no se aplica. Copiar por error el `config.php` de pruebas a producción
+no desvía correo de clientes. Cualquier otro host —`ny.aurelservice.se`, la
+línea de comandos— sí lo aplica.
 
 ## Feed `.ics`: cómo se protege y cómo se suscribe uno
 

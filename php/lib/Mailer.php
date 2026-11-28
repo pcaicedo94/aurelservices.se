@@ -10,7 +10,9 @@ use RuntimeException;
 
 /**
  * Mail through the Simply.com SMTP relay, the same account the Node mailer used
- * (utils/mailer.js): smtp.simply.com, port 587, STARTTLS, info@aurelservice.se.
+ * (utils/mailer.js): port 587, STARTTLS, info@aurelservice.se. The host is
+ * websmtp.simply.com, not smtp.simply.com: the latter serves people's mail
+ * programs and rejects mail sent from Simply's own web servers.
  *
  * PHPMailer is a Composer dependency; see php/README.md for the one SSH command
  * that installs it. It is required lazily, so every pure test in php/tests runs
@@ -42,6 +44,8 @@ final class Mailer
      */
     public function send(array $message): void
     {
+        $message = $this->redirectForStaging($message);
+
         $to = Escape::header($message['to']);
         $subject = Escape::header($message['subject']);
         $replyTo = isset($message['replyTo']) ? Escape::header($message['replyTo']) : '';
@@ -79,6 +83,56 @@ final class Mailer
             $mail->clearReplyTos();
             $mail->clearAttachments();
         }
+    }
+
+    /**
+     * Staging: `mail_redirect_to` (MAIL_REDIRECT_TO) sends every message to
+     * that address instead of to its real recipient, so the test subdomain can
+     * exercise the whole mail path — real SMTP connection, real rendering,
+     * real failure modes — without a test booking ever reaching a customer or
+     * info@aurelservice.se. The original recipient stays in the subject, so it
+     * is obvious which message it was. Port of redirectForStaging() in
+     * utils/mailer.js, refusal on the live site included: silently diverting
+     * customer mail there would be worse than any bug it could catch.
+     *
+     * @param array{to:string,subject:string,html:string,replyTo?:string} $message
+     *
+     * @return array{to:string,subject:string,html:string,replyTo?:string}
+     */
+    private function redirectForStaging(array $message): array
+    {
+        $to = trim($this->config->get('mail_redirect_to'));
+        if ($to === '') {
+            return $message;
+        }
+        if (self::isLiveHost((string) ($_SERVER['HTTP_HOST'] ?? ''))) {
+            error_log('mail_redirect_to is set but ignored: this is the live site.');
+
+            return $message;
+        }
+
+        $message['subject'] = '[staging → ' . $message['to'] . '] ' . $message['subject'];
+        $message['to'] = $to;
+
+        return $message;
+    }
+
+    /**
+     * The real site, by the name the browser asked for. Anything else — the
+     * ny.* test subdomain, a preview host, or the command line, where there is
+     * no host at all — may divert its mail.
+     */
+    public static function isLiveHost(string $host): bool
+    {
+        $host = strtolower(trim($host));
+        if ($host === '') {
+            return false;
+        }
+        // Strip the port, and the trailing dot of a fully qualified name.
+        $host = (string) preg_replace('/:\d+$/', '', $host);
+        $host = rtrim($host, '.');
+
+        return $host === 'aurelservice.se' || $host === 'www.aurelservice.se';
     }
 
     /**

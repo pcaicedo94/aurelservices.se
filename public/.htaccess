@@ -54,6 +54,26 @@
 
 </IfModule>
 
+# --- Versión de PHP (Simply.com) -------------------------------------------
+# El backend exige PHP >= 8.1 (php/composer.json) y usa str_starts_with() ya
+# en el cargador de clases (php/lib/bootstrap.php), así que en PHP 7.4 muere
+# antes de atender la primera petición.
+#
+# El panel de Simply fija UNA versión para todo el webhotel, y hoy está en 7.4
+# porque el sitio viejo vive en la misma cuenta. Esta directiva la sobreescribe
+# solo para el directorio donde está este archivo, de modo que el sitio nuevo
+# corre en 8.3 sin mover al viejo. Comprobado en ny.aurelservice.se el
+# 2026-11-27: devuelve PHP 8.3.37, la misma versión con la que se corren las
+# pruebas en local.
+#
+# La sintaxis es de Simply y usa AddType, no AddHandler como otros hostings.
+# Las versiones válidas son php82..php86 y php-latest. Se fija 8.3 y no
+# "latest" a propósito: "latest" cambia sola cuando Simply publica una versión
+# nueva, y una actualización de PHP no debe entrar sin que nadie la pruebe.
+<IfModule mod_mime.c>
+  AddType application/x-httpd-php83 .php
+</IfModule>
+
 # --- API en PHP (Simply.com) -----------------------------------------------
 # En producción no hay Node, así que pages/api/booking.js y pages/api/contact.js
 # dejan de existir y los sustituyen php/api/booking.php y php/api/contact.php.
