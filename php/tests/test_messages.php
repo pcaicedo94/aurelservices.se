@@ -23,6 +23,10 @@ $bookingData = [
     'phone' => '070-123 45 67',
     'address' => 'Ängsvägen 3, Stockholm',
     'totalPrice' => 2650.0,
+    // Hemstädning is the one calculator whose total covers a month of visits,
+    // and its price list is net of RUT: BookingRules::priceBasis().
+    'priceLabel' => 'Preliminärt pris per månad',
+    'priceNote' => 'Priset avser en månads städning och är efter RUT-avdrag.',
 ];
 $details = [['Yta', '82 m²'], ['Rum', '3']];
 
@@ -38,11 +42,26 @@ Check::contains('keeps the signature', $customer, 'Med vänliga hälsningar,');
 Check::contains('and the company name in it', $customer, 'Aurel Städ &amp; Allservice AB');
 Check::contains('and the phone number', $customer, 'Tel: 076-045 02 28');
 Check::contains('heading', $customer, 'Tack för din förfrågan!');
+// A monthly total shown as if it were the price of one cleaning is the kind of
+// mistake the customer only finds on the invoice. The label has to carry the
+// period, and the line under it the period and the RUT deduction.
+Check::contains('says the total is for a month', $customer, 'Preliminärt pris per månad');
+Check::contains(
+    'and spells out the period and the RUT deduction under it',
+    $customer,
+    'Priset avser en månads städning och är efter RUT-avdrag.'
+);
 
 Check::section('Messages: booking notice to the office');
 
 $admin = Messages::bookingAdmin($bookingData, $details, $when);
 Check::contains('heading', $admin, 'Ny bokningsförfrågan');
+// The office must read the same figure as the customer, under the same label.
+Check::contains(
+    'the price carries the same basis as the customer mail',
+    $admin,
+    'Priset avser en månads städning och är efter RUT-avdrag.'
+);
 Check::contains('customer email is a mailto link', $admin, 'href="mailto:asa@example.se"');
 Check::contains('phone is a tel link', $admin, 'href="tel:070-123 45 67"');
 Check::contains('every detail row the form sent is there', $admin, '82 m²');

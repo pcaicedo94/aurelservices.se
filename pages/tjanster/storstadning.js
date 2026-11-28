@@ -98,6 +98,8 @@ const DeepCleaning = () => {
     basePrice,
     extras: extrasLabel,
     totalPrice,
+    // One cleaning, at a price already net of RUT (config/prices.json).
+    priceBasis: "visit-rut",
   });
 
   const clearCalculator = () => {

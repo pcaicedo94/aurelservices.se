@@ -126,6 +126,8 @@ const WindowCleaning = () => {
     // instead of having to work out why the total is not a list price.
     ...(basePrice !== null && { basePrice: String(basePrice) }),
     totalPrice,
+    // One visit, at a price already net of RUT (config/prices.json).
+    priceBasis: "visit-rut",
     dateTime: date.dateTime,
   });
 

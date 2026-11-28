@@ -32,6 +32,10 @@ final class Messages
     public static function bookingCustomer(array $data, string $when): string
     {
         $price = BookingRules::formatPrice((float) $data['totalPrice']);
+        // Says whether the figure is a month of cleaning or one visit, and
+        // whether RUT is already off it: BookingRules::priceBasis().
+        $priceLabel = (string) ($data['priceLabel'] ?? BookingRules::DEFAULT_PRICE_LABEL);
+        $priceNote = (string) ($data['priceNote'] ?? '');
 
         $inner = EmailLayout::paragraph('Hej <strong>' . Escape::html($data['name']) . '</strong>!')
             . EmailLayout::paragraph('Tack för din förfrågan och för ditt intresse för Aurel Städ &amp; Allservice AB!')
@@ -42,8 +46,9 @@ final class Messages
             . EmailLayout::highlight($when)
             . EmailLayout::TABLE_OPEN_SPACED
             . EmailLayout::row('Adress', $data['address'])
-            . EmailLayout::priceRow('Preliminärt pris efter RUT', $price)
+            . EmailLayout::priceRow($priceLabel, $price)
             . EmailLayout::TABLE_CLOSE
+            . ($priceNote === '' ? '' : EmailLayout::fineprint($priceNote))
             . EmailLayout::paragraph('Vi återkommer via e-post med ett prisförslag och information om tillgängliga tider.')
             . EmailLayout::paragraph(
                 'Observera att din förfrågan är kostnadsfri och inte innebär någon bindande bokning. Ett eventuellt resetillägg anges separat i prisförslaget.'
@@ -79,10 +84,16 @@ final class Messages
         // row is written before any mail goes out, so a booking that is mailed
         // is a booking that exists. See BookingStore.
         $price = BookingRules::formatPrice((float) $data['totalPrice']);
+        // The same label and note the customer sees, so the office is quoting
+        // back the figure the customer read, not a number that means something
+        // else.
+        $priceLabel = (string) ($data['priceLabel'] ?? BookingRules::DEFAULT_PRICE_LABEL);
+        $priceNote = (string) ($data['priceNote'] ?? '');
         $inner = EmailLayout::TABLE_OPEN
             . $rows
-            . EmailLayout::priceRow('Pris', $price)
-            . EmailLayout::TABLE_CLOSE;
+            . EmailLayout::priceRow($priceLabel, $price)
+            . EmailLayout::TABLE_CLOSE
+            . ($priceNote === '' ? '' : EmailLayout::fineprint($priceNote));
 
         return EmailLayout::shell(
             'Ny bokningsförfrågan',

@@ -41,6 +41,10 @@ const BOOKING = {
   phone: "070-123 45 67",
   address: "Ängsvägen 3, Stockholm",
   totalPrice: "2650",
+  // Hemstädning is the one calculator whose total covers a month of visits,
+  // and its price list is net of RUT: priceBasis() in utils/bookingRules.js.
+  priceLabel: "Preliminärt pris per månad",
+  priceNote: "Priset avser en månads städning och är efter RUT-avdrag.",
 };
 const DETAILS = [
   ["Yta", "82 m²"],

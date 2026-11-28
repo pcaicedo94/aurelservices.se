@@ -303,6 +303,8 @@ final class BookingRules
             $errors[] = 'price';
         }
 
+        $price = self::priceBasis($body);
+
         return [
             'errors' => $errors,
             'data' => [
@@ -313,8 +315,60 @@ final class BookingRules
                 'address' => $address,
                 'startsAt' => $startsAt,
                 'totalPrice' => $totalPrice,
+                'priceLabel' => $price['label'],
+                'priceNote' => $price['note'],
                 'durationHours' => self::bookingDurationHours($hours),
             ],
+        ];
+    }
+
+    /* ----------------------------- price basis ---------------------------- */
+
+    /**
+     * What `totalPrice` means, as declared by the page that worked it out. The
+     * figure alone does not say: the hemstädning calculator multiplies the
+     * visit price by the visits in a month, so its total is a month's
+     * cleaning, while every other calculator prices one. A customer who reads
+     * "1 094 kr" as the cost of one visit was misled by us, and only finds out
+     * on the invoice.
+     *
+     * Each entry is [label beside the figure, line underneath it]. The label
+     * stays short because the details table gives it a 140 px column, where a
+     * sentence breaks over three lines; the rest goes in the line below.
+     *
+     * A missing or unknown basis falls back to the bare label on purpose: a
+     * cached bundle from before this field existed must not make the mail
+     * claim a RUT deduction that nobody calculated. Port of priceBasis() in
+     * utils/bookingRules.js; the strings must stay identical in both, and
+     * scripts/qa-email.mjs proves that they are.
+     *
+     * @var array<string,array{0:string,1:string}>
+     */
+    public const PRICE_BASIS = [
+        'month-rut' => [
+            'Preliminärt pris per månad',
+            'Priset avser en månads städning och är efter RUT-avdrag.',
+        ],
+        'visit-rut' => ['Preliminärt pris efter RUT', ''],
+        'month' => ['Preliminärt pris per månad', 'Priset avser en månads städning.'],
+        'visit' => ['Preliminärt pris', ''],
+    ];
+
+    public const DEFAULT_PRICE_LABEL = 'Preliminärt pris';
+
+    /**
+     * @param array<string,mixed> $body
+     *
+     * @return array{label:string,note:string}
+     */
+    public static function priceBasis(array $body): array
+    {
+        $basis = is_string($body['priceBasis'] ?? null) ? $body['priceBasis'] : '';
+        $found = self::PRICE_BASIS[$basis] ?? null;
+
+        return [
+            'label' => $found[0] ?? self::DEFAULT_PRICE_LABEL,
+            'note' => $found[1] ?? '',
         ];
     }
 
@@ -402,7 +456,9 @@ final class BookingRules
     private const HOURS_FIELDS = ['estimatedHours', 'hours'];
 
     /** Rendered on their own, so they are not repeated as details. */
-    private const CORE_FIELDS = ['cleaningType', 'name', 'email', 'phone', 'address', 'dateTime', 'totalPrice'];
+    private const CORE_FIELDS = ['cleaningType', 'name', 'email', 'phone', 'address', 'dateTime',
+        // priceBasis is not a detail: it is read into the price label above.
+        'totalPrice', 'priceBasis'];
 
     private const MAX_EXTRA_FIELDS = 10;
     private const MAX_RECORD_FIELDS = 40;

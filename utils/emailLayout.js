@@ -85,7 +85,10 @@ export function priceRow(label, value) {
               </tr>`;
 }
 
-// Good news, at the top of the body: the booking exists, the message arrived.
+// Good news, at the top of the body: the request reached us, the message
+// arrived. It states a fact, never a promise — bookingCustomer() uses it for
+// the time the customer ASKED for, which Aurel has not yet agreed to, so that
+// band carries a second line saying so.
 // Pale green behind dark text, never green text — see the colour note above.
 // `title` is plain text and is escaped here; `text` is HTML, so anything the
 // customer typed must already have gone through escapeHtml().
@@ -115,6 +118,15 @@ export function notice(html) {
                 </td>
               </tr>
             </table>`;
+}
+
+// The small line under a figure that says how to read it: what period the
+// price covers, whether RUT is already off it. Smaller and greyer than a
+// paragraph on purpose — it qualifies the number above, it is not a sentence
+// the reader has to stop at. `html` is HTML, like paragraph()'s.
+export function fineprint(html) {
+  return `
+            <p style="margin: 0 0 20px; font-size: 13px; line-height: 1.6; color: ${MUTED};">${html}</p>`;
 }
 
 // A body paragraph. `html` is HTML: user input goes through escapeHtml() first.

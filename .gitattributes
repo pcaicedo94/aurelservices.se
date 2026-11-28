@@ -1,0 +1,16 @@
+# Line endings for the two files whose BYTES are the product.
+#
+# The transactional mails are built by two implementations that must render
+# identical bytes (scripts/qa-email.mjs proves it): utils/emailLayout.js for
+# the Node backend and php/lib/EmailLayout.php for the PHP one that runs in
+# production. Both hold real newlines inside the strings they emit — a
+# template literal on one side, a heredoc on the other — so the file's own line
+# endings end up inside the email.
+#
+# This repository stores LF, but core.autocrlf=true hands Windows a CRLF
+# working copy, and then the PHP mail carries \r\n where the Node mail carries
+# \n. The parity check fails on byte 15 and, worse, the two backends really do
+# send different bytes. Pinning these two files to LF is what makes the check
+# mean something.
+utils/emailLayout.js text eol=lf
+php/lib/EmailLayout.php text eol=lf

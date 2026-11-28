@@ -114,8 +114,10 @@ final class EmailLayout
     }
 
     /**
-     * Good news, at the top of the body: the booking exists, the message
-     * arrived. Pale green behind dark text, never green text — see BRAND_TEXT.
+     * Good news, at the top of the body: the request reached us, the message
+     * arrived. It states a fact, never a promise — Messages::bookingCustomer()
+     * uses it for the time the customer ASKED for, which Aurel has not yet
+     * agreed to, so that band carries a second line saying so. Pale green behind dark text, never green text — see BRAND_TEXT.
      * `$title` is plain text and is escaped here; `$text` is HTML, so anything
      * the customer typed must already have gone through Escape::html().
      */
@@ -150,6 +152,19 @@ final class EmailLayout
             . "\n                </td>"
             . "\n              </tr>"
             . "\n            </table>";
+    }
+
+    /**
+     * The small line under a figure that says how to read it: what period the
+     * price covers, whether RUT is already off it. Smaller and greyer than a
+     * paragraph on purpose — it qualifies the number above, it is not a
+     * sentence the reader has to stop at. `$html` is HTML, like paragraph()'s.
+     */
+    public static function fineprint(string $html): string
+    {
+        return "
+            <p style=\"margin: 0 0 20px; font-size: 13px; line-height: 1.6; color: "
+            . self::MUTED . ';">' . $html . '</p>';
     }
 
     /** A body paragraph. `$html` is HTML: user input goes through Escape::html() first. */
