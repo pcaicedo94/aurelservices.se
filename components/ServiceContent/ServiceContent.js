@@ -105,8 +105,11 @@ export const HowItWorks = ({ title = "Så fungerar det", intro, steps }) => (
     <ol className="svc-steps">
       {steps.map((step, index) => (
         <li key={step.title} className="glass-panel svc-step">
+          {/* "Steg 1", not "01/": the big slashed numerals were the example
+              site's signature, and the client asked not to look like it. The
+              <ol> already carries the order, so this stays aria-hidden. */}
           <span className="svc-step-number" aria-hidden="true">
-            {String(index + 1).padStart(2, "0")}/
+            Steg {index + 1}
           </span>
           <h3>{step.title}</h3>
           <p>{step.text}</p>
