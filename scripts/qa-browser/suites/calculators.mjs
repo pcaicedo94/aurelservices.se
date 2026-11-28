@@ -271,19 +271,20 @@ export default defineSuite("calculators", async (test, ctx) => {
     note(`${a.reason}; ${priceLine(a.summary)}`);
   });
 
-  test("/tjanster/hemstadning botón Boka desactivado se distingue del activo", { bug: "QA-16" }, async ({ page, expect, note }) => {
+  test("/tjanster/hemstadning botón de envío desactivado se distingue del activo", { bug: "QA-16" }, async ({ page, expect, note }) => {
     await page.goto("/tjanster/hemstadning");
     await page.disableAnimations();
     await page.mouseMove(1, 1);
     const style = () =>
       page.eval((props) => {
-        const el = [...document.querySelectorAll(".summary-frame button, .summary-frame a")].find((b) => /boka/i.test(b.textContent));
+        const sel = ".summary-frame:not(.svc-aside)";
+        const el = [...document.querySelectorAll(`${sel} button, ${sel} a`)].find((b) => /gå vidare till förfrågan|boka tjänsten/i.test(b.textContent));
         if (!el) return null;
         const cs = getComputedStyle(el);
         return { disabled: !!el.disabled, ...Object.fromEntries(props.map((p) => [p, cs[p]])) };
       }, STYLE_PROPS);
     const off = await style();
-    if (!off) throw new Error('no se encontró "Boka tjänsten"');
+    if (!off) throw new Error('no se encontró el botón de la summering');
     if (!off.disabled) throw new Error("el botón no empieza desactivado sin datos");
     await fillFields(page, CALCULATORS.home.valid(d));
     await sleep(200);

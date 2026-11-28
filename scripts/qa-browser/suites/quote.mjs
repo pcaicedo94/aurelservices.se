@@ -26,7 +26,12 @@ const DIALOG = ".quote-modal, [role=dialog][aria-modal=true]";
 const modalOpen = (page) => page.eval((sel) => [...document.querySelectorAll(sel)].some(window.__qa.isVisible), DIALOG);
 
 async function openModal(page, cfg) {
-  const spec = { selector: "button, a", text: `^\\s*${cfg.button || "Begär offert"}\\s*$` };
+  // Since Textosweb the quote pages call it "Begär kostnadsfri offert";
+  // pages with their own label pass cfg.button.
+  const spec = {
+    selector: "button, a",
+    text: `^\\s*${cfg.button || "Begär( kostnadsfri)? offert"}\\s*$`,
+  };
   const btn = await page.resolve(spec);
   if (!btn.found) throw new Error(`no se encontró el botón "${cfg.button || "Begär offert"}"`);
   if (btn.disabled) throw new Error(`el botón "${cfg.button || "Begär offert"}" está desactivado`);

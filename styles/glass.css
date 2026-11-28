@@ -1439,7 +1439,10 @@ textarea.form-control {
   margin-top: 6px;
 }
 .footer-legal a {
-  color: rgba(255, 255, 255, 0.85);
+  /* Full white, not 85 %: these are legal links on the green footer tile, and
+     at 0.85 they measure 4.29:1 against it — under the 4.5 that body-size text
+     needs. The a11y suite checks this. */
+  color: #fff;
   font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;

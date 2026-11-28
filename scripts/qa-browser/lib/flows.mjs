@@ -12,7 +12,17 @@ export const CONTACT = {
   subject: "QA test",
 };
 
-export const BOOK_BUTTON = { selector: "button, a", text: "^\\s*Boka( tjänsten)?\\s*$" };
+// The button in the summary card that opens the contact form. Since Textosweb
+// the private calculators call it "Gå vidare till förfrågan", because what the
+// form sends is a non-binding request; the business ones still say "Boka
+// tjänsten" (components/Booking/BookingSummary.js). Both are matched, and a
+// bare "Boka" is not: a page that reverts to it is a regression, not a
+// variant. The submit button inside the form is a different control and says
+// "Skicka förfrågan".
+export const BOOK_BUTTON = {
+  selector: "button, a",
+  text: "^\\s*(Gå vidare till förfrågan|Boka tjänsten)\\s*$",
+};
 
 // The booking date is picked in two controls: a native date input and a list
 // of whole start hours. The suites keep thinking in wall clocks, the format
@@ -45,7 +55,23 @@ export function readStartTimes(page, selector = TIME_FIELD) {
 
 // Valid inputs per calculator; `size` names the free numeric field.
 export const CALCULATORS = {
-  home: { route: "/tjanster/hemstadning", size: "#size", valid: (d) => [["#size", "60"], ["#frequency", "2"], ...dateTimeFields(d.weekday)] },
+  // Hemstädning asks two questions the other calculators do not, and the
+  // summary button stays disabled until both are answered (Textosweb: the home
+  // visit is needed for a house, not for a flat, so the form has to ask).
+  // "Lägenhet" keeps the flow on the short path; the villa branch has its own
+  // test.
+  home: {
+    route: "/tjanster/hemstadning",
+    size: "#size",
+    valid: (d) => [
+      // A radio, so a boolean: fillFields() routes those to setChecked().
+      ["#interest-lopande", true],
+      ["#housingType", "Lägenhet"],
+      ["#size", "60"],
+      ["#frequency", "2"],
+      ...dateTimeFields(d.weekday),
+    ],
+  },
   deep: { route: "/tjanster/storstadning", size: "#size", valid: (d) => [["#size", "60"], ...dateTimeFields(d.weekday), ["#contactPreference", "call"]] },
   move: { route: "/tjanster/flyttstadning", size: "#size", valid: (d) => [["#size", "60"], ...dateTimeFields(d.weekday)] },
   window: { route: "/tjanster/fonsterputs", size: null, valid: (d) => [["#rooms", "3"], ...dateTimeFields(d.weekday)] },
@@ -96,20 +122,26 @@ export const payloadPrice = (body) => {
   return Number(String(raw).replace(/\s/g, "").replace(",", "."));
 };
 
+// The real summary card, not the "Räkna ut ett pris" aside beside the service
+// copy: since Textosweb both carry .summary-frame, and the aside comes first in
+// the document, so a bare querySelector reads the CTA and reports that the page
+// shows no price at all. The aside is the one with .svc-aside.
+export const SUMMARY_FRAME = ".summary-frame:not(.svc-aside)";
+
 export async function readSummary(page) {
-  const s = await page.eval(() => {
-    const frame = document.querySelector(".summary-frame");
+  const s = await page.eval((sel) => {
+    const frame = document.querySelector(sel);
     if (!frame) return null;
     const lines = [...frame.querySelectorAll("li")].map((li) => window.__qa.norm(li.innerText));
-    const priceLine = [...lines].reverse().find((l) => /(totalpris|uppskattat[^:]*pris|månadspris|^pris)/i.test(l)) || null;
+    const priceLine = [...lines].reverse().find((l) => /(totalpris|uppskattat[^:]*pris|preliminärt[^:]*pris|månadspris|^pris)/i.test(l)) || null;
     return { text: window.__qa.norm(frame.innerText), lines, priceLine };
-  });
+  }, SUMMARY_FRAME);
   return s ? { ...s, ...parsePrice(s.priceLine) } : null;
 }
 
 export async function findBookButton(page) {
-  const inSummary = await page.resolve({ ...BOOK_BUTTON, within: ".summary-frame" });
-  if (inSummary.found) return { spec: { ...BOOK_BUTTON, within: ".summary-frame" }, ...inSummary };
+  const inSummary = await page.resolve({ ...BOOK_BUTTON, within: SUMMARY_FRAME });
+  if (inSummary.found) return { spec: { ...BOOK_BUTTON, within: SUMMARY_FRAME }, ...inSummary };
   const anywhere = await page.resolve(BOOK_BUTTON);
   return { spec: BOOK_BUTTON, ...anywhere };
 }
@@ -200,7 +232,7 @@ export async function attemptBooking(page, api, { route, fields, scenario = "ok"
   const summary = await readSummary(page);
   const book = await findBookButton(page);
   if (!book.found) {
-    // Quote-only calculations replace "Boka tjänsten" with "Begär offert", which
+    // Quote-only calculations replace that button with "Begär offert", which
     // cannot create a booking: that is the not-bookable outcome, not an error.
     const quoteOnly = await page.eval(() =>
       [...document.querySelectorAll("button, a")].some(
@@ -210,10 +242,10 @@ export async function attemptBooking(page, api, { route, fields, scenario = "ok"
     if (quoteOnly) {
       return { summary, bookDisabled: true, reachedContactForm: false, posts: [], otherApi: [], dialogs: [], invalid: [], bookable: false, reason: 'solo oferta ("Begär offert")' };
     }
-    throw new Error(`No se encontró el botón "Boka tjänsten" en ${route}`);
+    throw new Error(`No se encontró el botón que abre el formulario en ${route}`);
   }
   const base = { summary, bookDisabled: book.disabled, reachedContactForm: false, posts: [], otherApi: [], dialogs: [], invalid: [] };
-  if (book.disabled) return { ...base, bookable: false, reason: "botón Boka desactivado" };
+  if (book.disabled) return { ...base, bookable: false, reason: "botón de la summering desactivado" };
 
   const dialogsBefore = page.dialogs.length;
   await page.click(book.spec);
