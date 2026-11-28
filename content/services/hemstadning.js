@@ -1,6 +1,7 @@
 // Hemstädning — Textosweb.docx (2026-11-26), points 9 and 10, and the
 // four-step model the client asked for (after Städade Hem): price, a home visit
-// for houses only, a provstädning, then a written contract and follow-up.
+// for houses only, a provstädning, then follow-up, and only after the
+// follow-up the written contract (Pablo, 2026-11-28).
 //
 // "Prova vår hemstädning" is the client's text word for word. The four step
 // texts are Claude's wording of the client's description (in Spanish) and
@@ -25,8 +26,8 @@ export const hemSteps = {
       text: "Vi gör först en provstädning, som debiteras som en enstaka städning. Du förbinder dig inte att fortsätta.",
     },
     {
-      title: "Avtal och uppföljning",
-      text: "Känns allt bra tecknar vi ett skriftligt avtal om löpande hemstädning med pris, städfrekvens och villkor. Efter de första städningarna hör vi av oss för att höra hur du upplevde resultatet, och följer sedan upp regelbundet.",
+      title: "Uppföljning och avtal",
+      text: `Efter provstädningen hör vi av oss för att höra hur du upplevde resultatet. Känns allt bra tecknar vi, inom ${TRIAL_CLEANING_ADJUST_DAYS} dagar, ett skriftligt avtal om löpande hemstädning med pris, städfrekvens och villkor – och följer sedan upp regelbundet.`,
     },
   ],
 };
