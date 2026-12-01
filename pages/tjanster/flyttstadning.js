@@ -13,8 +13,8 @@ import useBookingFlow from "../../lib/booking/useBookingFlow";
 import useBookingDate from "../../lib/booking/useBookingDate";
 import { bookingHint, isQuoteOnly, parseArea, QUOTE_ONLY_HINT } from "../../lib/booking/rules";
 import Seo from "../../components/Common/Seo";
-import { IncludedAccordion, NumberedTips } from "../../components/ServiceContent/ServiceContent";
-import { flyttIncluded, flyttPrepare, flyttWalls } from "../../content/services/flyttstadning";
+import { HowItWorks, IncludedAccordion, NumberedTips } from "../../components/ServiceContent/ServiceContent";
+import { flyttIncluded, flyttPrepare, flyttSteps, flyttWalls } from "../../content/services/flyttstadning";
 import {
   estimateHours,
   moveCleaningBasePrice,
@@ -173,6 +173,9 @@ const MoveCleaning = () => {
             plats och ska godkänna pristillägget innan vi utför något extra arbete.
           </div>
         </div>
+
+        {/* Before the calculator: step 1 points at it. */}
+        <HowItWorks {...flyttSteps} />
 
         {/* Form + Summary Section */}
         <div className="row">

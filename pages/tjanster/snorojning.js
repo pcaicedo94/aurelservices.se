@@ -5,6 +5,36 @@ import QuoteModal from "../../components/Common/QuoteModal";
 import { QUOTE_FIELDS } from "../../config/quoteFields";
 import Footer from "../../components/Layouts/Footer";
 import Seo from "../../components/Common/Seo";
+import { HowItWorks } from "../../components/ServiceContent/ServiceContent";
+
+
+// The same cards as the other service pages. This used to be a plain <ol>
+// inside the text column; the content is the client's, only the presentation
+// changed. Snöröjning is sold by quote, so there is no calculator to point at
+// and no provstädning/avtal flow to copy from hemstädning.
+//
+// Step 4 is not invented: the page itself offers "både enstaka uppdrag och
+// löpande snöröjning enligt avtal".
+const snoSteps = {
+  steps: [
+    {
+      title: "Skicka en förfrågan",
+      text: "Berätta vilka ytor det gäller och vilket behov ni har.",
+    },
+    {
+      title: "Platsbesök vid behov",
+      text: "Vi bokar vid behov ett kostnadsfritt platsbesök, så att vi kan se ytorna på plats.",
+    },
+    {
+      title: "Du får en offert",
+      text: "Vi tar fram ett prisförslag baserat på yta och behov.",
+    },
+    {
+      title: "Vi röjer snön",
+      text: "När du har godkänt offerten kommer vi igång, som ett enstaka uppdrag eller löpande enligt avtal under vintersäsongen.",
+    },
+  ],
+};
 
 const SnowRemoval = () => {
   const [showQuote, setShowQuote] = useState(false);
@@ -53,12 +83,6 @@ const SnowRemoval = () => {
             <h3>Flexibla upplägg</h3>
             <p>Vi erbjuder både enstaka uppdrag och löpande snöröjning enligt avtal, anpassat efter fastighetens behov och väderförhållanden.</p>
 
-            <h3>Så fungerar det</h3>
-            <ol>
-              <li>Kontakta oss med din eller er förfrågan</li>
-              <li>Vi bokar vid behov ett kostnadsfritt platsbesök</li>
-              <li>Du eller ni får en offert baserad på yta och behov</li>
-            </ol>
           </div>
 
           <div className="col-lg-4">
@@ -71,6 +95,8 @@ const SnowRemoval = () => {
             </div>
           </div>
         </div>
+
+        <HowItWorks {...snoSteps} />
       </div>
 
       <QuoteModal

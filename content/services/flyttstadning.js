@@ -2,7 +2,12 @@
 // Prices are read from config/prices.json so the copy never drifts from the
 // calculator: the client wrote "400 kr" for avfrostning, which is the extra's
 // current price.
-import { MOVE_CLEANING_EXTRAS } from "../../lib/pricing";
+import {
+  MOVE_CLEANING_EXTRAS,
+  MOVE_GUARANTEE_HOURS,
+  CANCELLATION_NOTICE_DAYS,
+  CANCELLATION_NOTICE_HOURS,
+} from "../../lib/pricing";
 
 const DEFROST = `${MOVE_CLEANING_EXTRAS.kylFrysDefrost} kr`;
 
@@ -174,6 +179,44 @@ export const flyttPrepare = {
         "Din trygghet är viktig för oss! Vi utför alltid vår flyttstädning med målet att bostaden ska bli godkänd vid besiktningen.",
         "Skulle något ha missats har du 48 timmar efter avslutad städning på dig att kontakta oss. Vi åtgärdar eventuella brister som omfattas av vårt städuppdrag utan extra kostnad och så snart som möjligt.",
       ],
+    },
+  ],
+};
+
+// The four cards under "Så går det till". Flyttstädning is a one-off job
+// before moving out, so the hemstädning flow (provstädning -> uppföljning ->
+// avtal om löpande) does not apply and must not be copied over.
+//
+// Step 2 says the förfrågan is not binding: the client's own wording
+// ("kostnadsfri och ej bindande", Textosweb 2026-11-26) and Pablo's decision of
+// 2026-11-28 that a förfrågan does not reserve the hour.
+//
+// Step 4 is the one service that MAY quote 48 h: terms
+// .satisfactionGuaranteeHours in config/prices.json has appliesTo
+// ["movecleaning"]. The full promise lives in the "Nöjd-kund-garanti" block
+// below the calculator ("Nöjd-kund-garanti"); this card states the deadline
+// and nothing more, so the two cannot drift apart and the page does not
+// carry the same heading twice.
+export const flyttSteps = {
+  title: "Så går det till",
+  intro:
+    "Flyttstädning är en engångsstädning inför avflyttning. Du bokar den till flyttdagen, utan avtal och utan bindningstid.",
+  steps: [
+    {
+      title: "Beräkna pris",
+      text: "Ange bostadens storlek och de tillval du vill ha, så ser du ett preliminärt pris direkt. Alla priser visas efter RUT-avdrag.",
+    },
+    {
+      title: "Skicka din förfrågan",
+      text: "Välj den tid som passar dig och skicka din förfrågan. Den är kostnadsfri och inte bindande. Vi återkommer med ett prisförslag och bekräftar tiden.",
+    },
+    {
+      title: "Vi flyttstädar",
+      text: "Vi går igenom bostaden enligt checklistan ovan, med målet att den ska bli godkänd vid besiktningen.",
+    },
+    {
+      title: "Efter städningen",
+      text: `Skulle något ha missats har du ${MOVE_GUARANTEE_HOURS} timmar efter avslutad städning på dig att kontakta oss, så åtgärdar vi det utan extra kostnad. Behöver du avboka går det kostnadsfritt senast ${CANCELLATION_NOTICE_HOURS} timmar (${CANCELLATION_NOTICE_DAYS} dagar) före avtalad starttid.`,
     },
   ],
 };
