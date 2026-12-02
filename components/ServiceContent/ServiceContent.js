@@ -98,6 +98,11 @@ export const GoodToKnow = ({ title = "Bra att veta", intro, items, outro }) => (
 );
 
 // "Så fungerar det": numbered steps, one tile each.
+//
+// The heading lives here and nowhere else. Pages used to set their own,
+// which drifted into two wordings across the site (2026-12-01); Pablo chose
+// this one for every service. Pass `title` only for a block that is genuinely
+// not a service's steps.
 export const HowItWorks = ({ title = "Så fungerar det", intro, steps }) => (
   <section className="svc-block">
     <h2 className="svc-block-title">{title}</h2>

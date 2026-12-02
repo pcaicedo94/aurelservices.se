@@ -43,7 +43,7 @@ const QUOTE_FROM_ROOMS = String(WINDOW_QUOTE_FROM_ROOMS);
 // field from producing a five-figure total.
 const MAX_BAGAR = 100;
 
-// The four cards under "Så går det till". This page keeps its copy inline, so
+// The four cards under "Så fungerar det". This page keeps its copy inline, so
 // the steps live here and not in content/services/.
 //
 // Fönsterputs is booked per occasion, so the hemstädning flow (provstädning ->
@@ -57,7 +57,6 @@ const MAX_BAGAR = 100;
 // in config/prices.json applies to "movecleaning" only. Bokningsvillkor point
 // 12 gives every other service "så snart som möjligt" with no deadline.
 const fonsterSteps = {
-  title: "Så går det till",
   intro:
     "Fönsterputs bokar du när du behöver det, vid ett enstaka tillfälle eller flera gånger om året.",
   steps: [

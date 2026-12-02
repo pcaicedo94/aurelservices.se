@@ -130,7 +130,7 @@ export const storIncluded = {
   ],
 };
 
-// The four cards under "Så går det till". Storstädning is a one-off job, so
+// The four cards under "Så fungerar det". Storstädning is a one-off job, so
 // the hemstädning flow (provstädning -> uppföljning -> avtal om löpande) does
 // not apply here and must never be copied over: there is no trial cleaning and
 // no recurring agreement to sign.
@@ -144,7 +144,6 @@ export const storIncluded = {
 // only. Bokningsvillkor point 12 gives every other service "så snart som
 // möjligt" with no deadline, so that is what this says.
 export const storSteps = {
-  title: "Så går det till",
   intro:
     "Storstädning är en engångsstädning. Du bokar den när du behöver den, utan avtal och utan bindningstid.",
   steps: [

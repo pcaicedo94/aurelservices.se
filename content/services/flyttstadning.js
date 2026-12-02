@@ -183,7 +183,7 @@ export const flyttPrepare = {
   ],
 };
 
-// The four cards under "Så går det till". Flyttstädning is a one-off job
+// The four cards under "Så fungerar det". Flyttstädning is a one-off job
 // before moving out, so the hemstädning flow (provstädning -> uppföljning ->
 // avtal om löpande) does not apply and must not be copied over.
 //
@@ -198,7 +198,6 @@ export const flyttPrepare = {
 // and nothing more, so the two cannot drift apart and the page does not
 // carry the same heading twice.
 export const flyttSteps = {
-  title: "Så går det till",
   intro:
     "Flyttstädning är en engångsstädning inför avflyttning. Du bokar den till flyttdagen, utan avtal och utan bindningstid.",
   steps: [
