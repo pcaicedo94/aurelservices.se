@@ -43,7 +43,10 @@ final class Messages
                 'Vi har tagit emot dina uppgifter för <strong>' . Escape::html($data['cleaningType'])
                 . '</strong> och kommer nu att gå igenom dina önskemål för att kunna erbjuda dig en städlösning som passar just ditt hem.'
             )
-            . EmailLayout::highlight($when)
+            // The band shows the time the customer asked for, and says so.
+            // A förfrågan does not reserve the hour (Pablo, 2026-11-28), so a
+            // bare date in a highlight band read like a confirmed booking.
+            . EmailLayout::highlight($when, 'Önskad tid. Den är inte bokad ännu. Vi bekräftar en tid i prisförslaget.')
             . EmailLayout::TABLE_OPEN_SPACED
             . EmailLayout::row('Adress', $data['address'])
             . EmailLayout::priceRow($priceLabel, $price)

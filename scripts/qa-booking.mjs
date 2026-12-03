@@ -15,16 +15,18 @@
  *
  * Only when the server answers with X-App-Test-Mode: 1: booking rules (price,
  * weekday, start window, notice, 2 h billed minimum), anti-spam (honeypot, fill
- * time, per-IP limit), the 409/500 scenarios and the rendered mails. Those
- * tests post valid bookings, so they are skipped against a server that is not
- * in test mode. The full-flow test reads the real calendar (read only) to pick
- * a free slot, like the server's own availability check does.
+ * time, per-IP limit), the 500 scenario and the rendered mails. Those tests
+ * post valid bookings, so they are skipped against a server that is not in
+ * test mode.
  *
- * --live (server NOT in test mode) books a real slot, checks that it lands in
- * Google Calendar at the right instant, that a repeat booking is rejected with
- * 409, that a Supabase row was written, and then deletes everything it
- * created. --live DOES send real mail to the customer address given and to
- * info@aurelservice.se.
+ * There is no 409, and no conflict, race or calendar-error scenario: a
+ * förfrågan does not reserve the hour (Pablo, 2026-11-28), so a request that
+ * passes the rules is always accepted.
+ *
+ * --live (server NOT in test mode) books a real slot, checks that a Supabase
+ * row was written and that asking for the same hour again is still accepted,
+ * then deletes everything it created. --live DOES send real mail to the
+ * customer address given and to info@aurelservice.se.
  */
 import { google } from "googleapis";
 import { createClient } from "@supabase/supabase-js";
@@ -212,11 +214,6 @@ async function runTestModeTests() {
   console.log("\n=== Testläge: antispam (inget skickas eller sparas) ===");
   const weekday = dayFrom(7, isWeekday);
   const booking = (overrides = {}) => baseBooking({ dateTime: `${weekday}T10:00`, ...overrides });
-  // Rule tests carry the `conflict` scenario: a rule that wrongly lets a
-  // booking through then ends in 409 against a simulated calendar, never in
-  // a real read.
-  const CONFLICT = { "x-test-scenario": "conflict" };
-
   const trap = await post(booking({ company_website: "https://spam.example" }));
   check(
     "Fältfälla company_website ger 200 utan att skicka, läsa eller spara",
@@ -224,26 +221,26 @@ async function runTestModeTests() {
     `status ${trap.status}`
   );
 
-  const tooFast = await post(booking({ formStartedAt: Date.now() - 500 }), CONFLICT);
+  const tooFast = await post(booking({ formStartedAt: Date.now() - 500 }));
   check(
     "För snabbt inskick (< 3 s) avvisas med 400",
     tooFast.status === 400 && noSideEffects(tooFast) && tooFast.body.test.calendar.reads === 0,
     `status ${tooFast.status}: ${tooFast.body?.message}`
   );
 
-  const badStart = await post(booking({ formStartedAt: "igår" }), CONFLICT);
+  const badStart = await post(booking({ formStartedAt: "igår" }));
   check("Ogiltigt formStartedAt avvisas med 400", badStart.status === 400, `status ${badStart.status}`);
 
   const client = `qa-booking-${RUN_ID}-ratelimit`;
   const statuses = [];
   let last = null;
   for (let i = 0; i < 6; i += 1) {
-    last = await post(booking(), { ...CONFLICT, "x-test-client-id": client });
+    last = await post(booking(), { "x-test-client-id": client });
     statuses.push(last.status);
   }
   check(
     "Högst 5 inskick per 10 min per IP, det sjätte får 429",
-    statuses.slice(0, 5).every((s) => s === 409) && statuses[5] === 429,
+    statuses.slice(0, 5).every((s) => s === 200) && statuses[5] === 429,
     statuses.join(",")
   );
   check("429 har ett svenskt meddelande", /för många/i.test(last.body?.message || ""), last.body?.message);
@@ -252,8 +249,8 @@ async function runTestModeTests() {
     Number(last.headers.get("retry-after")) > 0,
     `Retry-After: ${last.headers.get("retry-after")}`
   );
-  const otherClient = await post(booking(), CONFLICT);
-  check("Andra IP-adresser påverkas inte", otherClient.status === 409, `status ${otherClient.status}`);
+  const otherClient = await post(booking());
+  check("Andra IP-adresser påverkas inte", otherClient.status === 200, `status ${otherClient.status}`);
 
   console.log("\n=== Testläge: bokningsregler ===");
   for (const [label, totalPrice] of [
@@ -262,7 +259,7 @@ async function runTestModeTests() {
     ["negativt", -500],
     ['"Offereras"', "Offereras"],
   ]) {
-    const r = await post(booking({ totalPrice }), CONFLICT);
+    const r = await post(booking({ totalPrice }));
     check(
       `Pris ${label} avvisas med 400 och hänvisar till offert`,
       r.status === 400 && /offert/i.test(r.body?.message || ""),
@@ -272,7 +269,7 @@ async function runTestModeTests() {
 
   // Q13 was reopened on 2026-11-24: the 2027 price list prices Saturday, so
   // Sunday is the only day the server still refuses on its weekday rule.
-  const sunday = await post(booking({ dateTime: `${dayFrom(7, isSunday)}T10:00` }), CONFLICT);
+  const sunday = await post(booking({ dateTime: `${dayFrom(7, isSunday)}T10:00` }));
   check(
     "Söndag avvisas med 400 (client Q13, bekräftat)",
     sunday.status === 400 && /måndag till lördag/i.test(sunday.body?.message || ""),
@@ -284,8 +281,7 @@ async function runTestModeTests() {
   // now, and this suite must stay side-effect free without --live. If the
   // weekday rule had fired it would outrank the price in the message.
   const saturday = await post(
-    booking({ dateTime: `${dayFrom(7, isSaturday)}T10:00`, totalPrice: 0 }),
-    CONFLICT
+    booking({ dateTime: `${dayFrom(7, isSaturday)}T10:00`, totalPrice: 0 })
   );
   check(
     "Lördag avvisas INTE på veckodagsregeln (2027 års prislista)",
@@ -293,22 +289,22 @@ async function runTestModeTests() {
     `status ${saturday.status}: ${saturday.body?.message}`
   );
 
-  const early = await post(booking({ dateTime: `${weekday}T06:30` }), CONFLICT);
+  const early = await post(booking({ dateTime: `${weekday}T06:30` }));
   check(
     "Start 06:30 avvisas med 400 (client Q16, bekräftat)",
     early.status === 400 && /07:00 och 15:00/.test(early.body?.message || ""),
     `status ${early.status}: ${early.body?.message}`
   );
-  const late = await post(booking({ dateTime: `${weekday}T15:30` }), CONFLICT);
+  const late = await post(booking({ dateTime: `${weekday}T15:30` }));
   check("Start 15:30 avvisas med 400", late.status === 400, `status ${late.status}: ${late.body?.message}`);
-  const lastStart = await post(booking({ dateTime: `${weekday}T15:00` }), CONFLICT);
+  const lastStart = await post(booking({ dateTime: `${weekday}T15:00` }));
   check(
-    "Start 15:00 godkänns av reglerna (409 från simulerad kalender)",
-    lastStart.status === 409,
+    "Start 15:00 godkänns av reglerna (200)",
+    lastStart.status === 200,
     `status ${lastStart.status}: ${lastStart.body?.message}`
   );
 
-  const soon = await post(booking({ dateTime: `${stockholmDate(1).date}T10:00` }), CONFLICT);
+  const soon = await post(booking({ dateTime: `${stockholmDate(1).date}T10:00` }));
   check(
     "Imorgon är för tidigt (400)",
     soon.status === 400 && /Tidigast bokningsbara tid/.test(soon.body?.message || ""),
@@ -317,31 +313,11 @@ async function runTestModeTests() {
 
 
   console.log("\n=== Testläge: scenarier ===");
-  const conflict = await post(booking(), CONFLICT);
-  check(
-    "Upptagen tid ger 409 utan att skapa något",
-    conflict.status === 409 && noSideEffects(conflict),
-    `status ${conflict.status}: ${conflict.body?.message}`
-  );
-
-  const race = await post(booking(), { "x-test-scenario": "race" });
-  const inserted = race.body?.test?.calendar?.inserted || [];
-  const deleted = race.body?.test?.calendar?.deleted || [];
-  check(
-    "Kapplöpning: äldre bokning vinner, egen händelse raderas, 409",
-    race.status === 409 &&
-      inserted.length === 1 &&
-      deleted.includes(inserted[0].id) &&
-      race.body.test.mails.length === 0 &&
-      race.body.test.db.length === 0,
-    `status ${race.status}, skapad ${inserted[0]?.id}, raderad ${deleted.join(",")}`
-  );
-
-  const calendarError = await post(booking(), { "x-test-scenario": "calendar-error" });
-  check("Kalenderfel ger 500", calendarError.status === 500, `status ${calendarError.status}`);
+  // The conflict, race and calendar-error scenarios went with the
+  // reservation: nothing holds an hour, so none of them can happen.
   const mailError = await post(booking(), { "x-test-scenario": "mail-error" });
   check("E-postfel ger 500", mailError.status === 500, `status ${mailError.status}`);
-  const leaky = [calendarError, mailError].some((r) =>
+  const leaky = [mailError].some((r) =>
     /Simulated|TEST_SCENARIO|invalid_grant|ECONN|nodemailer|googleapis|at Object\./i.test(r.body?.message || "")
   );
   check("500-svar läcker inga interna detaljer", !leaky);
@@ -514,11 +490,11 @@ async function runLiveTests() {
     );
   }
 
-  // 3. Same slot again must be refused.
+  // 3. Same hour again: still accepted, because nothing was reserved.
   const duplicate = await post(baseBooking({ dateTime: slot.wallClock, name: "QA Dubbelbokning" }));
   check(
-    "Dubbelbokning avvisas med 409",
-    duplicate.status === 409,
+    "Samma tid igen accepteras: en förfrågan reserverar inte",
+    duplicate.status === 200,
     `status ${duplicate.status}: ${duplicate.body?.message}`
   );
   if (duplicate.status === 200) {
