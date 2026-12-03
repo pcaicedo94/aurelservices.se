@@ -29,7 +29,10 @@ import {
   RATE_LIMIT_MESSAGE,
 } from "../../utils/antiSpam";
 
-const SUCCESS_MESSAGE = "Bokning skapad! Vi skickar en bekräftelse till din e-post.";
+// Not "Bokning skapad": nothing was booked. A förfrågan is free and
+// non-binding (Textosweb, 2026-11-26), and the hour is only confirmed in the
+// price offer, so the answer promises the summary mail and nothing more.
+const SUCCESS_MESSAGE = "Tack! Vi har tagit emot din förfrågan och skickar en sammanfattning till din e-post.";
 
 // 5 bookings per 10 minutes per IP. Kept in memory, so on serverless hosting
 // it is per instance; the PHP version keeps the counters in the database.
@@ -141,7 +144,7 @@ export default async function handler(req, res) {
     console.error("Full error details:", JSON.stringify(errData, null, 2));
     return reply(500, {
       message:
-        "Något gick fel när bokningen skulle skapas. Vänligen försök igen eller ring oss på 076-045 02 28.",
+        "Något gick fel när förfrågan skulle skickas. Vänligen försök igen eller ring oss på 076-045 02 28.",
     });
   }
 }

@@ -48,8 +48,11 @@ use Aurel\RateLimiter;
 /** @var \Aurel\Config $config */
 $config = require __DIR__ . '/_boot.php';
 
-const SUCCESS_MESSAGE = 'Bokning skapad! Vi skickar en bekräftelse till din e-post.';
-const SERVER_ERROR_MESSAGE = 'Något gick fel när bokningen skulle skapas. Vänligen försök igen eller ring oss '
+// Not "Bokning skapad": nothing was booked. A förfrågan is free and
+// non-binding (Textosweb, 2026-11-26), and the hour is only confirmed in the
+// price offer, so the answer promises the summary mail and nothing more.
+const SUCCESS_MESSAGE = 'Tack! Vi har tagit emot din förfrågan och skickar en sammanfattning till din e-post.';
+const SERVER_ERROR_MESSAGE = 'Något gick fel när förfrågan skulle skickas. Vänligen försök igen eller ring oss '
     . 'på 076-045 02 28.';
 
 if (!Http::isPost()) {
