@@ -8,14 +8,19 @@ import Seo from "../components/Common/Seo";
 // Client Q94-Q99: the only answer given was "I prefer to handle hiring
 // internally, but of course people can send their CVs"; Q95-Q99 (travel time,
 // benefits, roles and requirements, working hours, selection process) were
-// left blank. So this page may not state a collective agreement, a salary,
-// insurance, pension, training or any other term of employment: none of that
-// is confirmed and publishing it would be inventing working conditions.
+// left blank. So this page may not state a salary, insurance, pension,
+// training or any other term of employment: none of that is confirmed and
+// publishing it would be inventing working conditions.
 //
-// What the earlier version promised and has been removed:
-//   - "trygga villkor med kollektivavtal och försäkring"
-//   - "Anställning enligt kollektivavtal"
-//   - "Trygg arbetsmiljö med fullständig försäkring"
+// The one exception is the collective agreement, which the client confirmed on
+// 2026-11-28 and which components/Common/AlltidHosAurel.js now states to
+// customers. Saying it to customers and hiding it from applicants would be the
+// wrong way round, so it is named below — on its own, and with the sentence
+// that follows making clear that everything else is still settled in person.
+//
+// What the earlier version promised and has NOT come back:
+//   - "Trygg arbetsmiljö med fullständig försäkring" (the company's liability
+//     insurance is not an insurance for the employee; see FaqContent.js)
 //   - "Möjlighet till utveckling och utbildning"
 //   - "Flexibla arbetstider"
 //
@@ -84,10 +89,10 @@ const Careers = () => {
                   Får du inget svar direkt betyder det alltså inte att ansökan är bortsorterad.
                 </p>
                 <p>
-                  Villkoren för en anställning – tjänstens omfattning, arbetstider och ersättning –
-                  går vi igenom i den personliga kontakten, inte här på sidan. Har du en fråga om
-                  arbetet innan du söker är du välkommen att{" "}
-                  <Link href="/kontakt">kontakta oss</Link>.
+                  Anställning hos oss sker enligt <strong>kollektivavtal</strong>. Övriga villkor –
+                  tjänstens omfattning, arbetstider och ersättning – går vi igenom i den
+                  personliga kontakten, inte här på sidan. Har du en fråga om arbetet innan du
+                  söker är du välkommen att <Link href="/kontakt">kontakta oss</Link>.
                 </p>
                 <p>
                   Hur vi hanterar personuppgifterna i din ansökan beskriver vi i vår{" "}

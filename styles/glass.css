@@ -1320,12 +1320,17 @@ textarea.form-control {
   padding: 22px 22px 24px;
   background: rgba(223, 242, 234, 0.7);
 }
+/* A small label, not a big numeral: "Steg 1" reads as a marker above the
+   step title instead of competing with it, and nothing on the page looks
+   like the example site's slashed "01/" any more. */
 .svc-step-number {
   display: block;
-  font-size: 1.6rem;
-  font-weight: 300;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: var(--g-green-action);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 .svc-step h3 {
   font-size: 1.08rem;
@@ -1439,7 +1444,10 @@ textarea.form-control {
   margin-top: 6px;
 }
 .footer-legal a {
-  color: rgba(255, 255, 255, 0.85);
+  /* Full white, not 85 %: these are legal links on the green footer tile, and
+     at 0.85 they measure 4.29:1 against it — under the 4.5 that body-size text
+     needs. The a11y suite checks this. */
+  color: #fff;
   font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;

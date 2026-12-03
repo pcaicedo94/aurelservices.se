@@ -9,7 +9,6 @@
 import { TRIAL_CLEANING_ADJUST_DAYS } from "../../lib/pricing";
 
 export const hemSteps = {
-  title: "Så går det till",
   intro:
     "Vill du ha regelbunden hemstädning börjar vi alltid med en provstädning, så att du kan se hur vi arbetar innan du bestämmer dig.",
   steps: [

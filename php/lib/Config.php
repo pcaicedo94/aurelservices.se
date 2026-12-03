@@ -36,7 +36,13 @@ final class Config
 
     private const DEFAULTS = [
         // Simply.com SMTP. Only the password is a secret.
-        'smtp_host' => 'smtp.simply.com',
+        //
+        // websmtp, NOT smtp. smtp.simply.com is for a person's mail program and
+        // refuses anything sent from Simply's own web servers:
+        //   554 5.7.1 Client host rejected: Relay from servers and automated
+        //   mails are not allowed, use websmtp.simply.com instead
+        // Same port, same STARTTLS, same mailbox credentials.
+        'smtp_host' => 'websmtp.simply.com',
         'smtp_port' => '587',
         'smtp_secure' => 'tls',            // STARTTLS on 587
         'smtp_user' => 'info@aurelservice.se',
@@ -44,6 +50,9 @@ final class Config
         'mail_from' => 'info@aurelservice.se',
         'mail_from_name' => 'Aurel Städ & Allservice',
         'admin_email' => 'info@aurelservice.se',
+        // Staging only: every message goes here instead of to its real
+        // recipient. Empty on the live site. See Mailer::redirectForStaging().
+        'mail_redirect_to' => '',
 
         'db_host' => 'localhost',
         'db_port' => '3306',
@@ -78,6 +87,7 @@ final class Config
         'mail_from' => 'MAIL_FROM',
         'mail_from_name' => 'MAIL_FROM_NAME',
         'admin_email' => 'ADMIN_EMAIL',
+        'mail_redirect_to' => 'MAIL_REDIRECT_TO',
         'db_host' => 'DB_HOST',
         'db_port' => 'DB_PORT',
         'db_name' => 'DB_NAME',

@@ -24,7 +24,7 @@ async function openBookingForm(page, calc, dates) {
   const fields = calc.valid(dates);
   await fillFields(page, fields);
   const book = await findBookButton(page);
-  if (!book.found || book.disabled) throw new Error(`"Boka tjänsten" ${book.found ? "desactivado con datos válidos" : "no encontrado"}`);
+  if (!book.found || book.disabled) throw new Error(`El botón de la summering ${book.found ? "está desactivado con datos válidos" : "no se encontró"}`);
   await page.click(book.spec);
   if (!(await waitContactForm(page))) throw new Error("no se abrió el formulario de contacto");
   await fillContact(page);
@@ -73,8 +73,19 @@ async function submitAndCheckKept({ page, api, expect, note }, { calcFields = []
   expect(!reloaded, `la página se recargó tras el error ${ERROR_LABELS[scenario] || scenario}`);
   if (reloaded) await page.waitFor(() => window.__qa && window.__qa.hydrated(), { timeout: 30000 });
 
+  // A radio or a checkbox is filled with a boolean, and what has to survive the
+  // error is whether it is still ticked — not its value attribute, which never
+  // changes. Reading .value for those compared "lopande" against "true" and
+  // failed on a field that was perfectly intact.
   const values = await page.eval(
-    (sels) => Object.fromEntries(sels.map((s) => [s, document.querySelector(s)?.value ?? null])),
+    (sels) =>
+      Object.fromEntries(
+        sels.map((s) => {
+          const el = document.querySelector(s);
+          if (!el) return [s, null];
+          return [s, el.type === "radio" || el.type === "checkbox" ? el.checked : el.value];
+        })
+      ),
     calcFields.map(([s]) => s)
   );
   for (const [sel, expected] of calcFields) {
@@ -161,7 +172,7 @@ export default defineSuite("booking", async (test, ctx) => {
       await page.goto(calc.route);
       await fillFields(page, calc.valid(d));
       const book = await findBookButton(page);
-      if (!book.found || book.disabled) throw new Error('"Boka tjänsten" no disponible con datos válidos');
+      if (!book.found || book.disabled) throw new Error('El botón de la summering no está disponible con datos válidos');
       // A visitor taps the button as soon as it scrolls into view, near the
       // bottom of the screen (kept above the floating chat bubble).
       const tap = await page.eval((spec) => {
@@ -172,7 +183,7 @@ export default defineSuite("booking", async (test, ctx) => {
         const hit = document.elementFromPoint(r.cx, r.cy);
         return { x: r.cx, y: r.cy, hitSelf: !!hit && (hit === el || el.contains(hit)), hitDesc: hit ? window.__qa.describe(hit) : null };
       }, book.spec);
-      if (!tap.hitSelf) throw new Error(`"Boka tjänsten" tapado por ${tap.hitDesc}`);
+      if (!tap.hitSelf) throw new Error(`El botón de la summering está tapado por ${tap.hitDesc}`);
       await page.mouseClick(tap.x, tap.y);
       if (!(await waitContactForm(page, 3000))) throw new Error("no apareció el formulario de contacto");
       // Leave time for a smooth scroll to finish.

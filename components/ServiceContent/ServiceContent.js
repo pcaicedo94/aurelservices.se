@@ -98,6 +98,11 @@ export const GoodToKnow = ({ title = "Bra att veta", intro, items, outro }) => (
 );
 
 // "Så fungerar det": numbered steps, one tile each.
+//
+// The heading lives here and nowhere else. Pages used to set their own,
+// which drifted into two wordings across the site (2026-12-01); Pablo chose
+// this one for every service. Pass `title` only for a block that is genuinely
+// not a service's steps.
 export const HowItWorks = ({ title = "Så fungerar det", intro, steps }) => (
   <section className="svc-block">
     <h2 className="svc-block-title">{title}</h2>
@@ -105,8 +110,11 @@ export const HowItWorks = ({ title = "Så fungerar det", intro, steps }) => (
     <ol className="svc-steps">
       {steps.map((step, index) => (
         <li key={step.title} className="glass-panel svc-step">
+          {/* "Steg 1", not "01/": the big slashed numerals were the example
+              site's signature, and the client asked not to look like it. The
+              <ol> already carries the order, so this stays aria-hidden. */}
           <span className="svc-step-number" aria-hidden="true">
-            {String(index + 1).padStart(2, "0")}/
+            Steg {index + 1}
           </span>
           <h3>{step.title}</h3>
           <p>{step.text}</p>

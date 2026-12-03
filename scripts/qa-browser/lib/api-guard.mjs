@@ -13,7 +13,7 @@ const json = (status, message) => ({ status, body: { message } });
 // { status, body, contentType } | { fail: "<Network.ErrorReason>" }, plus optional delayMs.
 export const SCENARIOS = {
   ok: (call) =>
-    json(200, call.path.startsWith("/api/contact") ? "Tack! Vi återkommer snart. (QA-mock)" : "Bokning skapad! (QA-mock)"),
+    json(200, call.path.startsWith("/api/contact") ? "Tack! Vi återkommer snart. (QA-mock)" : "Tack för din förfrågan! (QA-mock)"),
   "bad-request": () => json(400, "Vänligen fyll i alla uppgifter korrekt."),
   conflict: () => json(409, "Tyvärr är den valda tiden inte tillgänglig. Vänligen välj en annan tid."),
   "server-error": () => json(500, "Något gick fel. Vänligen försök igen eller ring oss på 076-045 02 28."),

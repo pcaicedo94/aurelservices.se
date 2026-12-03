@@ -1,17 +1,10 @@
 import React, { useId } from "react";
 import styles from "./Booking.module.css";
-
 // What a private customer always gets, shown under the summary (Textosweb,
-// 2026-11-26: "Alltid hos Aurel"). Only what the client has confirmed: the
-// collective agreement and liability insurance (Om oss), the guarantee, RUT
-// on the invoice and a free, non-binding request.
-const ALWAYS = [
-  "Kollektivavtal",
-  "Ansvarsförsäkring",
-  "Nöjd kund-garanti",
-  "RUT-avdraget dras direkt på fakturan",
-  "Kostnadsfri och ej bindande förfrågan",
-];
+// 2026-11-26: "Alltid hos Aurel"). The list itself lives in content/ because
+// the trust band on the home page and Om oss shows the same five promises;
+// keeping two copies is how the two drift apart.
+import { ALWAYS_LABELS } from "../../content/alltidHosAurel";
 
 // Summary card with the call to action. A disabled button says what is
 // missing, and when the price has to be quoted the button becomes
@@ -73,7 +66,7 @@ const BookingSummary = ({
         <div className="always-aurel">
           <p className="always-aurel-title">Alltid hos Aurel</p>
           <ul>
-            {ALWAYS.map((item) => (
+            {ALWAYS_LABELS.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>

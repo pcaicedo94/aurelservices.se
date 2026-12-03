@@ -5,6 +5,36 @@ import QuoteModal from "../../components/Common/QuoteModal";
 import { QUOTE_FIELDS } from "../../config/quoteFields";
 import Footer from "../../components/Layouts/Footer";
 import Seo from "../../components/Common/Seo";
+import { HowItWorks } from "../../components/ServiceContent/ServiceContent";
+
+
+// The same cards as the other service pages. This used to be a plain <ol>
+// inside the text column; the content is the client's, only the presentation
+// changed. Trädgårdsskötsel is sold by quote, so there is no calculator to
+// point at and no provstädning/avtal flow to copy from hemstädning.
+//
+// Step 4 is not invented: the page's own RUT paragraph describes "löpande
+// underhåll av trädgården".
+const tradSteps = {
+  steps: [
+    {
+      title: "Skicka en förfrågan",
+      text: "Berätta vad du behöver hjälp med i trädgården.",
+    },
+    {
+      title: "Platsbesök vid behov",
+      text: "Vi bokar vid behov ett kostnadsfritt platsbesök, så att vi kan se trädgården på plats.",
+    },
+    {
+      title: "Du får en offert",
+      text: "Vi tar fram ett prisförslag baserat på arbetets omfattning.",
+    },
+    {
+      title: "Vi sköter trädgården",
+      text: "När du har godkänt offerten kommer vi igång, som ett enstaka uppdrag eller löpande underhåll.",
+    },
+  ],
+};
 
 const Gardening = () => {
   const [showQuote, setShowQuote] = useState(false);
@@ -52,12 +82,6 @@ const Gardening = () => {
               <li>Pålitlig och noggrann service</li>
             </ul>
 
-            <h3>Så fungerar det</h3>
-            <ol>
-              <li>Kontakta oss med din förfrågan</li>
-              <li>Vi bokar vid behov ett kostnadsfritt platsbesök</li>
-              <li>Du får en offert baserad på arbetets omfattning</li>
-            </ol>
           </div>
 
           <div className="col-lg-4">
@@ -70,6 +94,8 @@ const Gardening = () => {
             </div>
           </div>
         </div>
+
+        <HowItWorks {...tradSteps} />
       </div>
 
       <QuoteModal

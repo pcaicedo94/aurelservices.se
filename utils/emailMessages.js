@@ -12,6 +12,7 @@
 // concatenation is what keeps the two backends producing identical bytes.
 import { escapeHtml, escapeHtmlMultiline } from "./escapeHtml.js";
 import { greetingName } from "./antiSpam.js";
+import { DEFAULT_PRICE_LABEL } from "./bookingRules.js";
 import {
   SIGNATURE,
   TABLE_OPEN,
@@ -21,6 +22,7 @@ import {
   priceRow,
   highlight,
   notice,
+  fineprint,
   paragraph,
   shell,
 } from "./emailLayout.js";
@@ -41,8 +43,12 @@ export function bookingCustomer(data, when) {
     highlight(when) +
     TABLE_OPEN_SPACED +
     row("Adress", data.address) +
-    priceRow("Preliminärt pris efter RUT", data.totalPrice) +
+    // data.priceLabel and data.priceNote say whether the figure is a month of
+    // cleaning or one visit, and whether RUT is already off it: priceBasis()
+    // in bookingRules.js.
+    priceRow(data.priceLabel || DEFAULT_PRICE_LABEL, data.totalPrice) +
     TABLE_CLOSE +
+    (data.priceNote ? fineprint(data.priceNote) : "") +
     paragraph("Vi återkommer via e-post med ett prisförslag och information om tillgängliga tider.") +
     paragraph(
       "Observera att din förfrågan är kostnadsfri och inte innebär någon bindande bokning. Ett eventuellt resetillägg anges separat i prisförslaget."
@@ -76,7 +82,14 @@ export function bookingAdmin(data, details, when, dbFailed = false) {
   ].join("");
 
   const inner =
-    warning + TABLE_OPEN + rows + priceRow("Pris", data.totalPrice) + TABLE_CLOSE;
+    warning +
+    TABLE_OPEN +
+    rows +
+    // The same label and note the customer sees, so the office is quoting back
+    // the figure the customer read, not a number that means something else.
+    priceRow(data.priceLabel || DEFAULT_PRICE_LABEL, data.totalPrice) +
+    TABLE_CLOSE +
+    (data.priceNote ? fineprint(data.priceNote) : "");
 
   return shell(
     "Ny bokningsförfrågan",

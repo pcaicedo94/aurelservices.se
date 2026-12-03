@@ -1,5 +1,9 @@
 // Storstädning — client copy from Textosweb.docx, "STORSTÄDNING" (2026-11-26).
-import { DEEP_CLEANING_EXTRAS } from "../../lib/pricing";
+import {
+  DEEP_CLEANING_EXTRAS,
+  CANCELLATION_NOTICE_DAYS,
+  CANCELLATION_NOTICE_HOURS,
+} from "../../lib/pricing";
 
 export const storDifference = {
   title: "Vad är skillnaden mellan storstädning och hemstädning?",
@@ -122,6 +126,42 @@ export const storIncluded = {
         `Väggtvätt – ${DEEP_CLEANING_EXTRAS.vaggtvatt} kr per vägg`,
       ],
       notes: ["Fönsterputs ingår inte i storstädningen men kan bokas som en egen tjänst."],
+    },
+  ],
+};
+
+// The four cards under "Så fungerar det". Storstädning is a one-off job, so
+// the hemstädning flow (provstädning -> uppföljning -> avtal om löpande) does
+// not apply here and must never be copied over: there is no trial cleaning and
+// no recurring agreement to sign.
+//
+// Step 2 says the förfrågan is not binding. That is the client's own wording
+// ("kostnadsfri och ej bindande", Textosweb 2026-11-26) and Pablo's decision of
+// 2026-11-28 that a förfrågan does not reserve the hour.
+//
+// Step 4 deliberately does NOT promise the 48 h guarantee: terms
+// .satisfactionGuaranteeHours in config/prices.json applies to "movecleaning"
+// only. Bokningsvillkor point 12 gives every other service "så snart som
+// möjligt" with no deadline, so that is what this says.
+export const storSteps = {
+  intro:
+    "Storstädning är en engångsstädning. Du bokar den när du behöver den, utan avtal och utan bindningstid.",
+  steps: [
+    {
+      title: "Beräkna pris",
+      text: "Ange bostadens storlek och de tillval du vill ha, så ser du ett preliminärt pris direkt. Alla priser visas efter RUT-avdrag.",
+    },
+    {
+      title: "Skicka din förfrågan",
+      text: "Välj den tid som passar dig och skicka din förfrågan. Den är kostnadsfri och inte bindande. Vi återkommer med ett prisförslag och bekräftar tiden.",
+    },
+    {
+      title: "Vi storstädar",
+      text: "Vi tar med all utrustning och alla städprodukter och går igenom bostaden enligt checklistan ovan.",
+    },
+    {
+      title: "Efter städningen",
+      text: `Är något inte som du förväntade dig hör du av dig så snart som möjligt, så åtgärdar vi det. Behöver du avboka går det kostnadsfritt senast ${CANCELLATION_NOTICE_HOURS} timmar (${CANCELLATION_NOTICE_DAYS} dagar) före avtalad starttid.`,
     },
   ],
 };

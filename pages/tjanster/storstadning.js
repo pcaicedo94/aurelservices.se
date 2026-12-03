@@ -13,8 +13,8 @@ import useBookingFlow from "../../lib/booking/useBookingFlow";
 import useBookingDate from "../../lib/booking/useBookingDate";
 import { bookingHint, isQuoteOnly, parseArea, parseCount, QUOTE_ONLY_HINT } from "../../lib/booking/rules";
 import Seo from "../../components/Common/Seo";
-import { IncludedAccordion, ServiceSections } from "../../components/ServiceContent/ServiceContent";
-import { storDifference, storIncluded } from "../../content/services/storstadning";
+import { HowItWorks, IncludedAccordion, ServiceSections } from "../../components/ServiceContent/ServiceContent";
+import { storDifference, storIncluded, storSteps } from "../../content/services/storstadning";
 import {
   deepCleaningBasePrice,
   DEEP_CLEANING_EXTRAS,
@@ -98,6 +98,8 @@ const DeepCleaning = () => {
     basePrice,
     extras: extrasLabel,
     totalPrice,
+    // One cleaning, at a price already net of RUT (config/prices.json).
+    priceBasis: "visit-rut",
   });
 
   const clearCalculator = () => {
@@ -168,6 +170,9 @@ const DeepCleaning = () => {
             <strong>OBS!</strong> Fönsterputs ingår inte men kan bokas som tilläggstjänst.
           </div>
         </div>
+
+        {/* Before the calculator: step 1 points at it. */}
+        <HowItWorks {...storSteps} />
 
         {/* Form + Summary Section */}
         <div className="row">

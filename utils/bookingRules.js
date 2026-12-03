@@ -139,6 +139,8 @@ export function validateBooking(body, now = new Date()) {
   const totalPrice = parsePrice(body.totalPrice);
   if (totalPrice === null) errors.push("price");
 
+  const price = priceBasis(body);
+
   return {
     errors,
     data: {
@@ -149,9 +151,47 @@ export function validateBooking(body, now = new Date()) {
       address,
       startsAt,
       totalPrice,
+      priceLabel: price.label,
+      priceNote: price.note,
       durationHours: bookingDurationHours(hours),
     },
   };
+}
+
+/* ------------------------------- price basis ------------------------------ */
+
+// What `totalPrice` means, as declared by the page that worked it out. The
+// figure alone does not say: the hemstädning calculator multiplies the visit
+// price by the visits in a month, so its total is a month's cleaning, while
+// every other calculator prices one. A customer who reads "1 094 kr" as the
+// cost of one visit was misled by us, and only finds out on the invoice.
+//
+// Each entry is [label beside the figure, line underneath it]. The label stays
+// short because the details table gives it a 140 px column, where a sentence
+// breaks over three lines; the rest goes in the line below, which has the room
+// to be one.
+//
+// A missing or unknown basis falls back to the bare label on purpose: a cached
+// bundle from before this field existed must not make the mail claim a RUT
+// deduction that nobody calculated.
+export const PRICE_BASIS = {
+  "month-rut": [
+    "Preliminärt pris per månad",
+    "Priset avser en månads städning och är efter RUT-avdrag.",
+  ],
+  "visit-rut": ["Preliminärt pris efter RUT", ""],
+  month: ["Preliminärt pris per månad", "Priset avser en månads städning."],
+  visit: ["Preliminärt pris", ""],
+};
+
+export const DEFAULT_PRICE_LABEL = "Preliminärt pris";
+
+/** @param {Record<string, unknown>} body @returns {{label: string, note: string}} */
+export function priceBasis(body) {
+  const basis = body && typeof body.priceBasis === "string" ? body.priceBasis : "";
+  // Own properties only: "constructor" is a key of every object otherwise.
+  const found = Object.prototype.hasOwnProperty.call(PRICE_BASIS, basis) ? PRICE_BASIS[basis] : null;
+  return { label: found ? found[0] : DEFAULT_PRICE_LABEL, note: found ? found[1] : "" };
 }
 
 const FIELD_ERRORS = ["cleaningType", "name", "email", "phone", "address", "dateTime", "hours"];
@@ -202,7 +242,9 @@ export const BOOKING_DETAIL_FIELDS = [
 
 const HOURS_FIELDS = ["estimatedHours", "hours"];
 // Rendered on their own, so they are not repeated as details.
-const CORE_FIELDS =["cleaningType", "name", "email", "phone", "address", "dateTime", "totalPrice"];
+const CORE_FIELDS = ["cleaningType", "name", "email", "phone", "address", "dateTime",
+  // priceBasis is not a detail: it is read into the price label above.
+  "totalPrice", "priceBasis"];
 // Form plumbing (honeypot, fill time, Turnstile token) that means nothing to
 // the office and is not stored.
 export const IGNORED_FIELDS = ANTI_SPAM_FIELDS;

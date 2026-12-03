@@ -5,6 +5,7 @@ import Script from "next/script";
 import Navbar from "../components/Layouts/Navbar";
 import Footer from "../components/Layouts/Footer";
 import QuoteModal from "../components/Common/QuoteModal";
+import AlltidHosAurel from "../components/Common/AlltidHosAurel";
 import { QUOTE_FIELDS } from "../config/quoteFields";
 import s from "../styles/home.module.css";
 
@@ -77,7 +78,7 @@ const SERVICES = [
 
 const STATS = [
   { value: "250+", label: "nöjda kunder" },
-  { value: "200+", label: "städade hem" },
+  { value: "400+", label: "städade hem" },
 ];
 
 const PARTNERS = [
@@ -180,7 +181,17 @@ const Index = () => {
           </ul>
         </section>
 
-        {/* ---------- 3. Trust bento ---------- */}
+        {/* ---------- 3. Trust band ----------
+            Right after the services and before the figures: the customer has
+            just picked what they want and is about to ask what it costs, which
+            is the moment the employment terms, the insurance and the guarantee
+            decide whether they ask us or somebody else. Until now these five
+            promises were only visible to someone who had already opened a
+            calculator (BookingSummary.js). It carries its own container and
+            its own vertical rhythm. */}
+        <AlltidHosAurel />
+
+        {/* ---------- 4. Trust bento ---------- */}
         <section className={s.wrap} aria-labelledby="trust-title">
           <header className={s.sectionHead}>
             <p className={s.eyebrow}>Om oss</p>
@@ -234,7 +245,7 @@ const Index = () => {
           </div>
         </section>
 
-        {/* ---------- 4. CTA ---------- */}
+        {/* ---------- 5. CTA ---------- */}
         <section className={`${s.wrap} ${s.ctaWrap}`} aria-labelledby="cta-title">
           <div className={`${s.tile} ${s.cta}`}>
             <img src="/images/peaceful.jpg" alt="" loading="lazy" />

@@ -117,6 +117,11 @@ const HomeCleaning = () => {
     dateTime: date.dateTime,
     hourlyRate,
     totalPrice,
+    // What the figure means, for the label in the confirmation mail. Every
+    // plan but "enstaka" multiplies the visit price by the visits in a month,
+    // so the total is a monthly one; the price list is net of RUT. The summary
+    // on this page already says so — the mail did not.
+    priceBasis: isRecurring ? "month-rut" : "visit-rut",
     estimatedHours: cleaningTime.toFixed(2),
   });
 

@@ -26,12 +26,24 @@ return [
     // --- Correo (SMTP de Simply) -------------------------------------------
     // Host, puerto y usuario ya vienen por defecto en lib/Config.php; solo la
     // contraseña es obligatoria aquí.
-    'smtp_host' => 'smtp.simply.com',
+    // OJO: websmtp, no smtp. Desde los servidores web de Simply,
+    // smtp.simply.com rechaza el envío ("Relay from servers and automated
+    // mails are not allowed, use websmtp.simply.com instead").
+    'smtp_host' => 'websmtp.simply.com',
     'smtp_port' => '587',
     'smtp_secure' => 'tls',               // STARTTLS en el 587
     'smtp_user' => 'info@aurelservice.se',
     'smtp_pass' => 'PON_AQUI_LA_CONTRASENA_DEL_BUZON',
     'admin_email' => 'info@aurelservice.se',
+
+    // SOLO en el subdominio de pruebas (ny.aurelservice.se). Con una dirección
+    // aquí, TODOS los correos van ahí en vez de al destinatario real: ni una
+    // reserva de prueba acaba en el buzón de un cliente ni en el de Aurel. El
+    // destinatario original se conserva en el asunto, con el prefijo
+    // "[staging → ...]". En el sitio real se ignora aunque se quede escrito,
+    // así que copiar este archivo a producción no desvía nada (Mailer.php).
+    // Déjalo vacío en producción.
+    'mail_redirect_to' => '',
 
     // --- MySQL --------------------------------------------------------------
     // Los datos que da Simply en el panel al crear la base.

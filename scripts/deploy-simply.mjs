@@ -229,6 +229,16 @@ function sftpTransport(config) {
     return `"${value.replace(/"/g, '\\"')}"`;
   }
 
+  // The LOCAL side of a put/get goes into that same batch file, and sftp reads
+  // a backslash as an escape character: on Windows
+  // "c:\Users\pcaic\out\.htaccess" arrives as "c:Userspcaicout.htaccess" and
+  // the transfer dies on the first file. Windows accepts forward slashes in
+  // every path, so the separator is normalised before quoting. On Linux and
+  // macOS there is nothing to replace and this is a no-op.
+  function localPath(value) {
+    return quote(value.replace(/\\/g, "/"));
+  }
+
   function runBatch(lines, { capture = false } = {}) {
     const batchFile = path.join(
       fs.mkdtempSync(path.join(os.tmpdir(), "aurel-sftp-")),
@@ -267,7 +277,7 @@ function sftpTransport(config) {
       const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "aurel-mf-")), MANIFEST_NAME);
       // "-get": the leading dash tells sftp to carry on if the file is not
       // there yet, which is the normal case on the very first deploy.
-      const res = runBatch([`-get ${remote(MANIFEST_NAME)} "${tmp}"`], { capture: true });
+      const res = runBatch([`-get ${remote(MANIFEST_NAME)} ${localPath(tmp)}`], { capture: true });
       if (res.error) die(4, `No se pudo ejecutar ${binary}: ${res.error.message}`);
       if (!fs.existsSync(tmp)) return null;
       try {
@@ -289,11 +299,11 @@ function sftpTransport(config) {
       // "-mkdir": ignore the error when the directory already exists, which is
       // what makes re-running the script harmless.
       for (const dir of directoriesOf(files)) lines.push(`-mkdir ${remote(dir)}`);
-      for (const { rel, full } of files) lines.push(`put "${full}" ${remote(rel)}`);
+      for (const { rel, full } of files) lines.push(`put ${localPath(full)} ${remote(rel)}`);
       for (const rel of stale) lines.push(`-rm ${remote(rel)}`);
       // The manifest goes last: if the transfer dies halfway the destination
       // keeps the old one and the next run re-uploads everything pending.
-      lines.push(`put "${manifestFile}" ${remote(MANIFEST_NAME)}`);
+      lines.push(`put ${localPath(manifestFile)} ${remote(MANIFEST_NAME)}`);
 
       const res = runBatch(lines);
       fs.rmSync(path.dirname(manifestFile), { recursive: true, force: true });

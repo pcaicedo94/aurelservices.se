@@ -21,11 +21,14 @@ import {
   WINDOW_QUOTE_ABOVE_AREA,
   WINDOW_QUOTE_FROM_ROOMS,
   WINDOW_ROOM_PRICES,
+  CANCELLATION_NOTICE_DAYS,
+  CANCELLATION_NOTICE_HOURS,
 } from "../../lib/pricing";
 import { describeArea, describeDate, formatDateTime, formatPrice, NOT_SET } from "../../lib/booking/format";
 import Seo from "../../components/Common/Seo";
 import {
   GoodToKnow,
+  HowItWorks,
   ServiceIntro,
   ServiceSections,
 } from "../../components/ServiceContent/ServiceContent";
@@ -39,6 +42,42 @@ const QUOTE_FROM_ROOMS = String(WINDOW_QUOTE_FROM_ROOMS);
 // for, so it is quoted instead of priced. It also stops a typo in the number
 // field from producing a five-figure total.
 const MAX_BAGAR = 100;
+
+// The four cards under "Så fungerar det". This page keeps its copy inline, so
+// the steps live here and not in content/services/.
+//
+// Fönsterputs is booked per occasion, so the hemstädning flow (provstädning ->
+// uppföljning -> avtal om löpande) does not apply and must not be copied over.
+//
+// Step 2 says the förfrågan is not binding: the client's wording
+// ("kostnadsfri och ej bindande", Textosweb 2026-11-26) and Pablo's decision of
+// 2026-11-28 that a förfrågan does not reserve the hour.
+//
+// Step 4 does NOT promise the 48 h guarantee: terms.satisfactionGuaranteeHours
+// in config/prices.json applies to "movecleaning" only. Bokningsvillkor point
+// 12 gives every other service "så snart som möjligt" with no deadline.
+const fonsterSteps = {
+  intro:
+    "Fönsterputs bokar du när du behöver det, vid ett enstaka tillfälle eller flera gånger om året.",
+  steps: [
+    {
+      title: "Beräkna pris",
+      text: "Ange antal rum och de tillval du vill ha, så ser du ett preliminärt pris direkt. Alla priser visas efter RUT-avdrag.",
+    },
+    {
+      title: "Skicka din förfrågan",
+      text: "Välj den tid som passar dig och skicka din förfrågan. Den är kostnadsfri och inte bindande. Vi återkommer med ett prisförslag och bekräftar tiden.",
+    },
+    {
+      title: "Vi putsar fönstren",
+      text: "Vi putsar fönstren på plats, på höjder upp till 3,5 meter. Behövs stege eller särskild utrustning kan en tilläggskostnad tillkomma, och den godkänner du först.",
+    },
+    {
+      title: "Efter putsningen",
+      text: `Är något inte som du förväntade dig hör du av dig så snart som möjligt, så åtgärdar vi det. Behöver du avboka går det kostnadsfritt senast ${CANCELLATION_NOTICE_HOURS} timmar (${CANCELLATION_NOTICE_DAYS} dagar) före avtalad starttid.`,
+    },
+  ],
+};
 
 const WindowCleaning = () => {
   // Form state. The two flags replace the three +25 % add-ons the 2026 list
@@ -126,6 +165,8 @@ const WindowCleaning = () => {
     // instead of having to work out why the total is not a list price.
     ...(basePrice !== null && { basePrice: String(basePrice) }),
     totalPrice,
+    // One visit, at a price already net of RUT (config/prices.json).
+    priceBasis: "visit-rut",
     dateTime: date.dateTime,
   });
 
@@ -213,6 +254,9 @@ const WindowCleaning = () => {
             "Fönster som kräver arbete från yttertaket ingår inte i tjänsten.",
           ]}
         />
+
+        {/* Before the calculator: step 1 points at it. */}
+        <HowItWorks {...fonsterSteps} />
 
         {/* Form + Summary Section */}
         <div className="row">
