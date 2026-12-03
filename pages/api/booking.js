@@ -1,26 +1,25 @@
-// Booking endpoint: enforces the booking rules, reserves the calendar slot,
+// Booking endpoint: enforces the booking rules, records the request,
 // stores the booking in Supabase and mails the customer and the office.
 // Anti-spam (honeypot, fill time, per-IP limit) runs first: utils/antiSpam.js.
 //
 // Test mode: with APP_TEST_MODE=1 nothing is sent, created or stored. Mail is
-// rendered by nodemailer's jsonTransport, calendar writes and Supabase inserts
-// are simulated, and only the availability check reads the real calendar.
-// `x-test-scenario: conflict|race|calendar-error|mail-error` forces a path.
+// rendered by nodemailer's jsonTransport and Supabase inserts are simulated.
+// `x-test-scenario: mail-error` forces a path. The conflict, race and
+// calendar-error scenarios went with the reservation: a förfrågan no longer
+// holds an hour, so none of them can happen.
 // See utils/testMode.js.
 import { FROM, ADMIN_EMAIL } from "../../utils/emailLayout";
 import { bookingCustomer, bookingAdmin } from "../../utils/emailMessages";
-import { TIME_ZONE, utcToStockholmWallClock, formatStockholm } from "../../utils/timeZone";
+import { formatStockholm } from "../../utils/timeZone";
 import { startTestTrace, respond } from "../../utils/testMode";
 import { createMailer } from "../../utils/mailer";
-import { createCalendarGateway, createBookingStore } from "../../utils/bookingServices";
+import { createBookingStore } from "../../utils/bookingServices";
 import {
   validateBooking,
   bookingErrorMessage,
   collectBookingDetails,
   bookingDetailsRecord,
-  bookingEventDescription,
 } from "../../utils/bookingRules";
-import { reserveSlot } from "../../utils/reserveSlot";
 import {
   screenSubmission,
   createRateLimiter,
@@ -30,7 +29,6 @@ import {
   RATE_LIMIT_MESSAGE,
 } from "../../utils/antiSpam";
 
-const SLOT_TAKEN_MESSAGE = "Tyvärr är den valda tiden inte tillgänglig. Vänligen välj en annan tid.";
 const SUCCESS_MESSAGE = "Bokning skapad! Vi skickar en bekräftelse till din e-post.";
 
 // 5 bookings per 10 minutes per IP. Kept in memory, so on serverless hosting
@@ -79,44 +77,27 @@ export default async function handler(req, res) {
   }
 
   const details = collectBookingDetails(body);
-  const endsAt = new Date(data.startsAt.getTime() + data.durationHours * 3600000);
   const when = formatStockholm(data.startsAt);
 
   try {
-    const calendar = createCalendarGateway({ trace });
     const store = createBookingStore({ trace });
     const mailer = createMailer({ trace });
 
-    // 1. Reserve the slot: availability check, insert, and a second look that
-    // removes our event again if a concurrent booking was created first.
-    const reservation = await reserveSlot(calendar, {
-      window: { timeMin: data.startsAt.toISOString(), timeMax: endsAt.toISOString() },
-      event: {
-        summary: `${data.cleaningType} - ${data.name}`,
-        location: data.address,
-        description: bookingEventDescription(data, details),
-        start: {
-          dateTime: utcToStockholmWallClock(data.startsAt),
-          timeZone: TIME_ZONE,
-        },
-        end: {
-          dateTime: utcToStockholmWallClock(endsAt),
-          timeZone: TIME_ZONE,
-        },
-      },
-    });
-
-    if (!reservation.reserved) {
-      if (reservation.reason === "race") {
-        console.warn(
-          "Booking lost a race for its slot and was withdrawn:",
-          reservation.eventId,
-          "older event:",
-          reservation.conflictId
-        );
-      }
-      return reply(409, { message: SLOT_TAKEN_MESSAGE });
-    }
+    // 1. Nothing is reserved. A förfrågan is "kostnadsfri och ej bindande"
+    // (Textosweb, 2026-11-26), so it cannot hold the hour: Pablo decided on
+    // 2026-11-28 that the calendar is blocked only when the customer accepts
+    // the offer. reserveSlot() is therefore no longer called from here. It is
+    // kept, with its tests, as the Google Calendar counterpart of
+    // BookingStore::claimSlots() in the PHP backend, which acceptance will use.
+    //
+    // Consequence: this endpoint can no longer answer 409, and the front end's
+    // "that time was taken" path (lib/booking/useBookingFlow.js) is now dead.
+    //
+    // Known gap on this path only: event_id was unique in Supabase, which also
+    // swallowed a double submit. Writing null drops that guard. The PHP backend
+    // that actually serves the site has an explicit one (findOwnDuplicate);
+    // this path runs on Vercel previews and is scheduled for removal, so it
+    // does not get its own.
 
     // 2. Store booking in Supabase
     const { error: dbError } = await store.insert({
@@ -128,7 +109,7 @@ export default async function handler(req, res) {
       date_time: data.startsAt.toISOString(),
       total_price: data.totalPrice,
       details: bookingDetailsRecord(body),
-      event_id: reservation.event.id,
+      event_id: null,
     });
 
     if (dbError) {

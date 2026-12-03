@@ -40,7 +40,10 @@ export function bookingCustomer(data, when) {
     paragraph(
       `Vi har tagit emot dina uppgifter för <strong>${escapeHtml(data.cleaningType)}</strong> och kommer nu att gå igenom dina önskemål för att kunna erbjuda dig en städlösning som passar just ditt hem.`
     ) +
-    highlight(when) +
+    // The band shows the time the customer asked for, and says so.
+    // A förfrågan does not reserve the hour (Pablo, 2026-11-28), so a
+    // bare date in a highlight band read like a confirmed booking.
+    highlight(when, "Önskad tid. Den är inte bokad ännu. Vi bekräftar en tid i prisförslaget.") +
     TABLE_OPEN_SPACED +
     row("Adress", data.address) +
     // data.priceLabel and data.priceNote say whether the figure is a month of

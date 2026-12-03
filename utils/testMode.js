@@ -12,18 +12,17 @@
 // what would have happened, so the QA scripts can assert on it.
 //
 // A scenario can be forced per request with the `x-test-scenario` header:
-//   conflict        the requested slot is already taken            -> 409
-//   race            the slot looks free, but a concurrent booking
-//                   that was created first holds it on verification -> 409
-//   calendar-error  the calendar API fails                         -> 500
 //   mail-error      sending mail fails                             -> 500
-// With any scenario the calendar is fully simulated, reads included.
+//
+// conflict, race and calendar-error are gone. They all described a booking
+// losing the hour it had claimed, and a förfrågan claims nothing any more
+// (Pablo, 2026-11-28), so none of them can occur.
 //
 // Without the variable none of this is reachable: the header is ignored,
 // responses are unchanged and every call goes to the real services.
 
 export const TEST_MODE_HEADER = "X-App-Test-Mode";
-export const TEST_SCENARIOS = ["conflict", "race", "calendar-error", "mail-error"];
+export const TEST_SCENARIOS = ["mail-error"];
 
 let productionWarningShown = false;
 

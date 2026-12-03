@@ -7,20 +7,26 @@ declare(strict_types=1);
  *
  * The PHP replacement for pages/api/booking.js. Same contract with the
  * browser, so lib/booking/useBookingSubmit.js does not change a line:
- *   200 { message }  booking taken (and what a filled honeypot gets)
+ *   200 { message }  request received (and what a filled honeypot gets)
  *   400 { message }  rule violation or anti-spam rejection, Swedish message
- *   409 { message }  the slot is taken — never a 500
  *   429 { message }  per-IP limit, with Retry-After
  *   500 { message }  anything else; the real reason is only in the server log
+ *
+ * There is no 409. A förfrågan does not reserve the hour, so no caller can be
+ * refused because somebody else asked for the same time first.
  *
  * What changed, and why:
  *   - no Google Calendar. The client's token belonged to a personal account
  *     and the team has no shared calendar, so the booking lives in MySQL and
  *     the team subscribes to /api/calendar.ics from their phones.
- *   - no compensating "insert then look again" dance (utils/reserveSlot.js):
- *     the UNIQUE index on booking_slots.slot_start makes a double booking
- *     impossible at the database level, which is a guarantee the Google API
- *     could not give.
+ *   - no compensating "insert then look again" dance (utils/reserveSlot.js).
+ *     When an hour does get claimed — at acceptance, by
+ *     BookingStore::claimSlots() — the UNIQUE index on
+ *     booking_slots.slot_start makes a double booking impossible at the
+ *     database level, which is a guarantee the Google API could not give.
+ *   - a förfrågan claims nothing (Pablo, 2026-11-28). The site promises it is
+ *     "kostnadsfri och ej bindande"; the old code blocked the hour anyway and
+ *     could answer 409 to the next customer who asked for it.
  *   - the database write happens BEFORE the mail, not after. In the JS a
  *     failed insert was only logged, which is how bookings kept succeeding
  *     while losing their record.
@@ -38,12 +44,10 @@ use Aurel\Http;
 use Aurel\Mailer;
 use Aurel\Messages;
 use Aurel\RateLimiter;
-use Aurel\SlotTakenException;
 
 /** @var \Aurel\Config $config */
 $config = require __DIR__ . '/_boot.php';
 
-const SLOT_TAKEN_MESSAGE = 'Tyvärr är den valda tiden inte tillgänglig. Vänligen välj en annan tid.';
 const SUCCESS_MESSAGE = 'Bokning skapad! Vi skickar en bekräftelse till din e-post.';
 const SERVER_ERROR_MESSAGE = 'Något gick fel när bokningen skulle skapas. Vänligen försök igen eller ring oss '
     . 'på 076-045 02 28.';
@@ -113,27 +117,27 @@ try {
 
     $store = new BookingStore($pdo);
 
-    // 4. Reserve: one transaction that writes the booking and claims every 30
-    //    minute slot it covers. The UNIQUE index decides the race.
-    try {
-        $saved = $store->insert($data, BookingRules::detailsRecord($body), BookingRules::describe($data, $details));
-    } catch (SlotTakenException $e) {
-        // A retry of the very same booking (same start, same customer) is not
-        // a conflict: the first attempt went through and only the answer was
-        // lost. Telling them "that time is not available" about their own
-        // booking would be nonsense.
-        $own = $store->findOwnDuplicate($data['startsAt'], (string) $data['email']);
-        if ($own !== null) {
-            error_log('Booking retry matched booking ' . $own['id'] . '; answering success');
-            Http::json(200, ['message' => SUCCESS_MESSAGE]);
-
-            return;
-        }
-        error_log('Booking slot taken: ' . Clock::toSqlUtc($data['startsAt']));
-        Http::json(409, ['message' => SLOT_TAKEN_MESSAGE]);
+    // 4. Record the request. It does NOT claim the hour, so this endpoint can
+    //    never answer "den valda tiden inte tillgänglig": the site promises a
+    //    förfrågan that is "kostnadsfri och ej bindande", and refusing someone
+    //    for asking would contradict it (Pablo, 2026-11-28). The hour is taken
+    //    when the customer accepts the offer, by BookingStore::claimSlots().
+    //
+    //    The UNIQUE index on booking_slots used to do a second job by accident:
+    //    it swallowed a double submit, because the retry collided with the
+    //    first attempt's own slots. Nothing collides any more, so that guard is
+    //    explicit now. Without it, a customer who presses twice, or whose first
+    //    answer was lost, gets two identical förfrågningar and the office two
+    //    notices.
+    $own = $store->findOwnDuplicate($data['startsAt'], (string) $data['email']);
+    if ($own !== null) {
+        error_log('Booking retry matched booking ' . $own['id'] . '; answering success');
+        Http::json(200, ['message' => SUCCESS_MESSAGE]);
 
         return;
     }
+
+    $saved = $store->insert($data, BookingRules::detailsRecord($body), BookingRules::describe($data, $details));
 
     // 5. Mail. The office notice goes first: it is the one that must not be
     //    lost, and the booking is already safe in the database and in the .ics

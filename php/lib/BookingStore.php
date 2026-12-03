@@ -27,13 +27,20 @@ final class BookingStore
     }
 
     /**
-     * Inserts the booking and claims its slots in one transaction.
+     * Records the request. It does NOT claim the hour.
+     *
+     * A förfrågan is "kostnadsfri och ej bindande" (Textosweb, 2026-11-26), so
+     * it cannot hold a slot: holding one would block an hour nobody bought and
+     * would let us refuse a second customer for merely asking. Pablo decided
+     * this on 2026-11-28. The hour is taken by claimSlots(), once the customer
+     * accepts the offer.
+     *
+     * Because nothing is claimed here, this can no longer collide: the only
+     * unique value it writes is `uid`, 32 random hex characters.
      *
      * @param array<string,mixed> $data   from BookingRules::validateBooking()
      * @param array<string,mixed> $record from BookingRules::detailsRecord()
      * @return array{id:int,uid:string}
-     *
-     * @throws SlotTakenException when the slot is already occupied by another booking.
      */
     public function insert(array $data, array $record, string $description): array
     {
@@ -41,7 +48,6 @@ final class BookingStore
         $startsAt = $data['startsAt'];
         $durationHours = (float) $data['durationHours'];
         $endsAt = Slots::endOf($startsAt, $durationHours);
-        $slots = Slots::forBooking($startsAt, $durationHours);
 
         // Stable, collision-free identity for the .ics UID. Generated here so
         // the UID never changes for a booking, however often it is edited.
@@ -73,22 +79,10 @@ final class BookingStore
             ]);
             $id = (int) $this->pdo->lastInsertId();
 
-            $claim = $this->pdo->prepare(
-                'INSERT INTO booking_slots (booking_id, slot_start) VALUES (:booking_id, :slot_start)'
-            );
-            foreach ($slots as $slot) {
-                $claim->execute([':booking_id' => $id, ':slot_start' => $slot]);
-            }
-
             $this->pdo->commit();
         } catch (PDOException $e) {
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
-            }
-            // 1062 inside this transaction can only come from
-            // booking_slots.slot_start: `uid` is 32 random hex characters.
-            if (Db::isDuplicateKey($e)) {
-                throw new SlotTakenException('Slot already booked: ' . Clock::toSqlUtc($startsAt), 0, $e);
             }
             throw $e;
         } catch (Throwable $e) {
@@ -109,6 +103,47 @@ final class BookingStore
      *
      * @return array<string,mixed>|null
      */
+    /**
+     * Claims every 30 minute slot the booking covers. The UNIQUE index on
+     * booking_slots.slot_start decides the race between two callers.
+     *
+     * This is the moment an hour stops being available to anyone else, so it
+     * belongs to acceptance, not to the förfrågan. Nothing calls it yet: the
+     * acceptance step is still to be built (feat/ofertas-aceptacion). It is
+     * kept here, tested, because insert() used to do exactly this and the
+     * implementation is the part that was hard to get right.
+     *
+     * @throws SlotTakenException when another booking already holds one of them.
+     */
+    public function claimSlots(int $bookingId, DateTimeImmutable $startsAt, float $durationHours): void
+    {
+        $slots = Slots::forBooking($startsAt, $durationHours);
+
+        $this->pdo->beginTransaction();
+        try {
+            $claim = $this->pdo->prepare(
+                'INSERT INTO booking_slots (booking_id, slot_start) VALUES (:booking_id, :slot_start)'
+            );
+            foreach ($slots as $slot) {
+                $claim->execute([':booking_id' => $bookingId, ':slot_start' => $slot]);
+            }
+            $this->pdo->commit();
+        } catch (PDOException $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            if (Db::isDuplicateKey($e)) {
+                throw new SlotTakenException('Slot already booked: ' . Clock::toSqlUtc($startsAt), 0, $e);
+            }
+            throw $e;
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
     public function findOwnDuplicate(DateTimeImmutable $startsAt, string $email): ?array
     {
         $statement = $this->pdo->prepare(
