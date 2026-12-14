@@ -168,11 +168,6 @@ export const FAQ_ITEMS = [
     ],
     link: { href: "/foretag", label: "Se våra tjänster för företag och BRF" },
   },
-  {
-    id: "sprak",
-    question: "Vilka språk talar er personal?",
-    answer: ["Du kan alltid kontakta oss på svenska. [ATT BEKRÄFTA: vilka fler språk personalen talar, t.ex. engelska och spanska]"],
-  },
 ];
 
 export const isConfirmed = (item) => !item.answer.some((paragraph) => paragraph.includes(PENDING));

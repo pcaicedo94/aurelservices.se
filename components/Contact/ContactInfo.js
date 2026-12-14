@@ -48,7 +48,7 @@ const ContactInfo = () => {
                   <a href="tel:+46760450228">
                     <h3>Telefon</h3>
                     <p>+46 76 045 0228</p>
-                    <p>&nbsp;</p>
+                    <p>+46 8 708 97 77</p>
                   </a>
                 </div>
               </div>

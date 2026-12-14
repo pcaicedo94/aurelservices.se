@@ -31,7 +31,11 @@ export const BUSINESS = {
   addressLocality: "Skärholmen",
   addressRegion: "Stockholms län",
   addressCountry: "SE",
-  telephones: ["+46760450228", "+46870897777"],
+  // Mobile first: it is the number on every call-to-action and on the
+  // client's own banner. The landline is the office line. Both are in use
+  // and both are correct (Pablo, 2026-12-14); hitta.se and allabolag.se
+  // list the landline, which is why the two must agree here.
+  telephones: ["+46760450228", "+4687089777"],
   email: "info@aurelservice.se",
   areaServed: "Stockholm",
   sameAs: ["https://www.instagram.com/aurel.allservice/"],
