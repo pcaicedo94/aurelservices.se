@@ -527,8 +527,11 @@ console.log("\n=== Sin respuesta del cliente, se deriva a contacto ===");
 // answered the guarantee, the area and travel surcharge, and how a recurring
 // agreement is signed, and the staff's languages were answered on 2026-12-14
 // (svenska, engelska, spanska), so info.sprak left this list too. What is
-// still unanswered is the cleaning materials.
-const PENDING_NODES = ["info.material", "tjanst.hemstadning.fraga3"];
+// The cleaning materials were answered on 2026-12-14/15: no fixed price, the
+// customer chooses whose vacuum is used at a one-off clean, and all equipment
+// is included in storstädning, flyttstädning and fönsterputs. That emptied this
+// list. The loop stays for the next node that has to defer to a human.
+const PENDING_NODES = [];
 for (const id of PENDING_NODES) {
   const node = byId[id];
   ok(`${id}: existe`, Boolean(node));

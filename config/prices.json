@@ -780,13 +780,19 @@
     "satisfactionGuaranteeHours": {
       "value": 48,
       "appliesTo": [
-        "movecleaning"
+        "homecleaning",
+        "deepcleaning",
+        "movecleaning",
+        "windowcleaning",
+        "officecleaning",
+        "containercleaning"
       ],
       "source": "Textosweb.docx",
       "pendingConfirmation": false,
       "confirmedByClient": "2026-11-26",
+      "widenedByPablo": "2026-12-15",
       "clientAnswer": "Skulle något ha missats har du 48 timmar efter avslutad städning på dig att kontakta oss.",
-      "note": "Stated for flyttstädning only. Bokningsvillkor point 12 gives no deadline for other services ('så snart som möjligt'), so the site no longer promises 24 h (Q8)."
+      "note": "Textosweb stated it for flyttstädning only, and Bokningsvillkor point 12 gave no deadline for the others ('så snart som möjligt'), which is why the site stopped promising 24 h (Q8). Pablo widened it to every service on 2026-12-15, after the client asked for it on storstädning. The service pages still say 'så snart som möjligt' in STEG 4: that text is changed with the rest of the 2026-12-14 round, so this field is ahead of the pages for now."
     }
   },
   "clientAnswers": {
