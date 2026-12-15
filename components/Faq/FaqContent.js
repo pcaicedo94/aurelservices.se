@@ -79,13 +79,17 @@ export const FAQ_ITEMS = [
       "Du informeras alltid på plats och ska godkänna pristillägget innan vi utför något extra arbete. Godkänner du inte det justerade priset utför vi endast det arbete som ryms inom den ursprungliga beställningen, alternativt avbryter vi uppdraget efter överenskommelse. Vi kan då inte garantera det avtalade slutresultatet.",
     ],
   },
+  // Settled by the client on 2026-12-14/15: no price is given for the
+  // products because consumption depends on the home; at a one-off clean the
+  // customer chooses whose vacuum is used; and all equipment is included in
+  // flyttstädning and fönsterputs too, as in storstädning.
   {
     id: "material",
     question: "Behöver jag ha egna städprodukter och egen utrustning?",
     answer: [
-      "Vid hemstädning står du som kund för de städprodukter och medel som behövs, och du ser till att trasorna är tvättade till nästa städtillfälle. Vill du att vi tar med produkterna debiteras de och specificeras på månadsfakturan. [ATT BEKRÄFTA: pris för våra städprodukter]",
-      "Vid enstaka hemstädning använder vi vårt eget städmaterial. [ATT BEKRÄFTA: vad som ingår i städmaterialet vid enstaka hemstädning, t.ex. dammsugare]",
-      "Vid storstädning ingår all utrustning och alla städprodukter. [ATT BEKRÄFTA: om detsamma gäller vid flyttstädning och fönsterputsning]",
+      "Vid hemstädning står du som kund för de städprodukter och medel som behövs, och du ser till att trasorna är tvättade till nästa städtillfälle. Vill du att vi tar med produkterna debiteras de efter förbrukning och specificeras på månadsfakturan. Vad som går åt beror på hemmet, så vi anger inget fast pris.",
+      "Vid enstaka hemstädning använder vi vårt eget städmaterial. Dammsugare väljer du själv: antingen tar du fram din egen, eller så tar vi med oss en. Det kostar inget extra.",
+      "Vid storstädning, flyttstädning och fönsterputsning ingår all utrustning och alla städprodukter.",
     ],
   },
   {
@@ -167,11 +171,6 @@ export const FAQ_ITEMS = [
       "För företag och bostadsrättsföreningar gäller egna villkor: där är det den offert eller det undertecknade avtal vi har kommit överens om som gäller, inte de allmänna villkoren för privatpersoner.",
     ],
     link: { href: "/foretag", label: "Se våra tjänster för företag och BRF" },
-  },
-  {
-    id: "sprak",
-    question: "Vilka språk talar er personal?",
-    answer: ["Du kan alltid kontakta oss på svenska. [ATT BEKRÄFTA: vilka fler språk personalen talar, t.ex. engelska och spanska]"],
   },
 ];
 
