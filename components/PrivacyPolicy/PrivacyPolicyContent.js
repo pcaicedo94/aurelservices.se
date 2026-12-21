@@ -1,11 +1,21 @@
 import React from "react";
 import Link from "next/link";
 
-// Processors and third parties come from an inventory of the code:
-// pages/api/booking.js (Google Calendar, Supabase, Simply SMTP),
-// pages/api/contact.js (Simply SMTP), pages/index.js (Shapo widget) and
-// pages/_document.js (Google Fonts preconnect). Every [ATT BEKRÄFTA: …] is
-// unconfirmed by the client and must be resolved before launch.
+// Processors and third parties come from an inventory of the code, re-done on
+// 2026-12-21 against what production actually runs: the PHP backend on Simply
+// (php/api/booking.php writes to Simply MySQL and sends through Simply SMTP;
+// php/api/calendar.php serves an .ics feed from our own server instead of
+// Google Calendar), pages/index.js (Shapo widget) and pages/_document.js
+// (Google Fonts). Neither Google Calendar nor Supabase is part of production,
+// so they are no longer named here; the Node half under pages/api/ is what
+// used them and does not ship to Simply.
+//
+// The eight [ATT BEKRÄFTA] markers were resolved on 2026-12-21 after Pablo
+// confirmed the company mail lives only at Simply, with no Google Workspace.
+// Two contracts are still Pablo's to sign and are deliberately NOT claimed in
+// the text: Simply's data processing agreement (signed per account in their
+// control panel) and Shapo's DPA. A privacy policy names recipients and the
+// basis for transfers, which this one does; it does not assert contracts.
 //
 // Q109 and Q110, answered on 2026-10-15: data-protection requests are handled
 // by the company and reach us at info@aurelservice.se — the GDPR asks for the
@@ -47,8 +57,7 @@ const PrivacyPolicyContent = () => {
             rättigheter du har enligt dataskyddsförordningen (GDPR).
           </p>
           <p>
-            <strong>Senast uppdaterad:</strong>{" "}
-            <mark>[ATT BEKRÄFTA: datum då policyn publiceras]</mark>
+            <strong>Senast uppdaterad:</strong> 21 december 2026
           </p>
 
           <h2>1. Personuppgiftsansvarig</h2>
@@ -133,25 +142,12 @@ const PrivacyPolicyContent = () => {
           </p>
           <ul>
             <li>
-              <strong>Google (Google Kalender)</strong> – bokningar läggs in i vår kalender med namn,
-              tjänst, adress, telefonnummer, e-postadress, pris och uppgifter om uppdraget.{" "}
-              <mark>
-                [ATT BEKRÄFTA: vilket Google-konto som används och att det finns ett
-                personuppgiftsbiträdesavtal]
-              </mark>
-            </li>
-            <li>
-              <strong>Supabase</strong> – databas där bokningarna sparas med samma uppgifter.{" "}
-              <mark>[ATT BEKRÄFTA: serverregion och om databasen flyttas till Simply]</mark>
-            </li>
-            <li>
-              <strong>Simply.com (Danmark)</strong> – e-post. Bekräftelser och meddelanden från
+              <strong>Simply.com A/S (Danmark)</strong> – driftar webbplatsen, databasen och
+              e-posten. Webbplatsen och databasen ligger på Simplys servrar i Danmark, inom EU/EES.
+              Där sparas din bokningsförfrågan med namn, tjänst, adress, telefonnummer,
+              e-postadress, pris och uppgifter om uppdraget. Bekräftelser och meddelanden från
               webbplatsens formulär skickas via Simplys e-postserver och tas emot i vår inkorg
               info@aurelservice.se.
-            </li>
-            <li>
-              <strong>Driftleverantör för webbplatsen</strong> –{" "}
-              <mark>[ATT BEKRÄFTA: vilket företag som driftar webbplatsen och var]</mark>
             </li>
             <li>
               <strong>Extern redovisningskonsult</strong> – sköter vår bokföring och våra
@@ -169,13 +165,15 @@ const PrivacyPolicyContent = () => {
 
           <h2>5. Överföring utanför EU/EES</h2>
           <p>
-            Google och Supabase är amerikanska företag, och uppgifter kan därför behandlas utanför
-            EU/EES. Sådana överföringar sker med stöd av EU–USA-ramverket för dataskydd (EU–US Data
-            Privacy Framework) eller EU-kommissionens standardavtalsklausuler.{" "}
-            <mark>
-              [ATT BEKRÄFTA: vilken skyddsåtgärd som gäller för respektive leverantör och om även
-              Shapo överför uppgifter]
-            </mark>
+            Uppgifterna du lämnar i våra formulär stannar inom EU/EES: de sparas och skickas via
+            Simply.com i Danmark.
+          </p>
+          <p>
+            Två tjänster som bara rör själva webbsidan laddas från leverantörer utanför EU/EES, och
+            får då din IP-adress och information om din webbläsare: omdömeswidgeten från Shapo och
+            typsnittet Inter från Google Fonts. Båda beskrivs i avsnitt 8. Sådana överföringar sker
+            med stöd av EU-kommissionens standardavtalsklausuler eller EU–USA-ramverket för
+            dataskydd (EU–US Data Privacy Framework). Ingen bokningsuppgift skickas till dem.
           </p>
 
           <h2>6. Hur länge vi sparar uppgifterna</h2>
@@ -219,26 +217,23 @@ const PrivacyPolicyContent = () => {
 
           <h2>8. Cookies och tjänster från tredje part</h2>
           <p>
-            Vi använder inga cookies för statistik eller marknadsföring.{" "}
-            <mark>[ATT BEKRÄFTA: att inga sådana verktyg läggs till före lansering]</mark>
+            Vi använder inga cookies för statistik eller marknadsföring, och webbplatsen innehåller
+            inga analys- eller annonsverktyg.
           </p>
           <p>Följande tjänster från tredje part används på webbplatsen:</p>
           <ul>
             <li>
               <strong>Shapo:</strong> startsidan hämtar en widget från Shapo (cdn.shapo.io) som visar
-              kundomdömen. När sidan laddas får Shapo tekniska uppgifter som din IP-adress och
-              information om webbläsaren, och tjänsten kan spara uppgifter i din webbläsare.{" "}
-              <mark>
-                [ATT BEKRÄFTA: Shapos villkor för personuppgifter och om widgeten sätter cookies]
-              </mark>
+              kundomdömen. När sidan laddas hämtar widgeten omdömena från app.shapo.io och skickar
+              då med adressen till sidan du besöker. Shapo får därmed tekniska uppgifter som din
+              IP-adress och information om webbläsaren, och tjänsten kan spara uppgifter i din
+              webbläsare. Shapos behandling beskrivs i deras egen integritetspolicy på shapo.io.
             </li>
             <li>
               <strong>Google Fonts:</strong> webbplatsen öppnar en anslutning till Googles
-              typsnittstjänst (fonts.googleapis.com), vilket gör att din IP-adress kan bli synlig för
-              Google.{" "}
-              <mark>
-                [ATT BEKRÄFTA: om typsnitten ska hämtas från Google eller läggas på vår egen server]
-              </mark>
+              typsnittstjänst (fonts.googleapis.com och fonts.gstatic.com) för att hämta typsnittet
+              Inter, vilket gör att din IP-adress kan bli synlig för Google. Övriga typsnitt på
+              webbplatsen ligger på vår egen server.
             </li>
           </ul>
           <p>
