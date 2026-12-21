@@ -97,12 +97,13 @@ const TermsConditionContent = () => {
               överenskommelse. Vi kan då inte garantera det avtalade slutresultatet.
             </li>
             <li>
-              Hemstädning debiteras per timme, med minst 2 timmar per tillfälle.{" "}
-              <mark>[ATT BEKRÄFTA: om minimidebiteringen även gäller enstaka hemstädning]</mark>
+              Hemstädning debiteras per timme, med minst 2 timmar per tillfälle. Det gäller
+              både löpande och enstaka hemstädning.
             </li>
             <li>
-              Tilläggstjänster med ”från”-pris kan bli dyrare beroende på omfattning.{" "}
-              <mark>[ATT BEKRÄFTA: hur ”från”-priser räknas]</mark>
+              Tilläggstjänster med ”från”-pris kan bli dyrare beroende på omfattning.
+              Priset på webbplatsen är en uppskattning. Det slutliga priset får du i vår
+              offert, och du är inte bunden förrän du har tackat ja till den.
             </li>
           </ul>
 
@@ -145,13 +146,15 @@ const TermsConditionContent = () => {
             <li>
               Vid hemstädning står du som kund för de produkter och medel som behövs för att utföra
               tjänsten. Vill du att vi står för produkterna debiteras de och specificeras på
-              månadsfakturan. <mark>[ATT BEKRÄFTA: pris för våra städprodukter]</mark>
+              månadsfakturan. Vad som går åt beror på hemmet, så vi anger inget
+              fast pris.
             </li>
             <li>Du ansvarar för att trasorna som används är tvättade till nästa städtillfälle.</li>
             <li>
-              Vid enstaka hemstädning använder vi vårt eget städmaterial.{" "}
-              <mark>[ATT BEKRÄFTA: vad som ingår i städmaterialet]</mark> Vid storstädning ingår all
-              utrustning och alla städprodukter.
+              Vid enstaka hemstädning använder vi vårt eget städmaterial. Dammsugare väljer
+              du själv: antingen tar du fram din egen, eller så tar vi med oss en. Vid
+              storstädning, flyttstädning och fönsterputsning ingår all utrustning och alla
+              städprodukter.
             </li>
           </ul>
 
@@ -233,12 +236,9 @@ const TermsConditionContent = () => {
 
           <h2>9. Uppsägning av återkommande tjänster</h2>
           <p>
-            Avtal om återkommande tjänster har tre månaders uppsägningstid. Uppsägningen skickar du
-            till info@aurelservice.se.{" "}
-            <mark>
-              [ATT BEKRÄFTA: att uppsägningstiden gäller alla återkommande tjänster och om uppsägningen
-              ska vara skriftlig]
-            </mark>
+            Avtal om återkommande tjänster har tre månaders uppsägningstid, och det gäller
+            samtliga återkommande tjänster. Uppsägningen gör du skriftligt, till
+            info@aurelservice.se.
           </p>
 
           <h2>10. Reklamation</h2>
@@ -292,7 +292,7 @@ const TermsConditionContent = () => {
             <a href="https://www.arn.se" target="_blank" rel="noopener noreferrer">
               www.arn.se
             </a>
-            . <mark>[ATT BEKRÄFTA: att företaget medverkar i ARN:s prövning]</mark>
+            .
           </p>
         </div>
       </div>

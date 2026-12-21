@@ -97,6 +97,9 @@ const Footer = () => {
                 <span>
                   <a href="tel:+46760450228">+46 76 045 0228</a>
                 </span>
+                <span>
+                  <a href="tel:+4687089777">+46 8 708 97 77</a>
+                </span>
               </div>
               <div className="footer-info-contact">
                 <i className="flaticon-envelope"></i>

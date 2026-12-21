@@ -91,11 +91,8 @@ const PrivacyPolicyContent = () => {
             <strong>När du är kund hos oss:</strong> uppgifter som behövs för att utföra, fakturera
             och följa upp tjänsten, till exempel personnummer för RUT-avdrag, fakturauppgifter,
             uppgifter om tillträde till bostaden som nyckel eller portkod samt vår kommunikation med
-            dig.{" "}
-            <mark>
-              [ATT BEKRÄFTA: vilka uppgifter som samlas in utanför webbplatsen och i vilka system de
-              sparas]
-            </mark>
+            dig. Uppgifterna sparas i webbplatsens databas, i vår kalender och i vår e-post, och
+            fakturaunderlagen hos vår externa redovisningskonsult.
           </p>
           <p>
             <strong>När du besöker webbplatsen:</strong> tekniska uppgifter som IP-adress,
@@ -157,8 +154,7 @@ const PrivacyPolicyContent = () => {
               <mark>[ATT BEKRÄFTA: vilket företag som driftar webbplatsen och var]</mark>
             </li>
             <li>
-              <strong>Redovisningsbyrå</strong> –{" "}
-              <mark>[ATT BEKRÄFTA: namn på redovisningsbyrån]</mark> sköter vår bokföring och våra
+              <strong>Extern redovisningskonsult</strong> – sköter vår bokföring och våra
               ansökningar om RUT-avdrag hos Skatteverket, och behandlar därför fakturauppgifter och
               personnummer för vår räkning.
             </li>
@@ -185,11 +181,11 @@ const PrivacyPolicyContent = () => {
           <h2>6. Hur länge vi sparar uppgifterna</h2>
           <ul>
             <li>
-              Bokningar i kalendern och databasen: <mark>[ATT BEKRÄFTA: lagringstid]</mark>
+              Bokningar i kalendern och databasen: 24 månader efter utfört arbete.
             </li>
             <li>
-              Meddelanden och offertförfrågningar som kommer in via e-post:{" "}
-              <mark>[ATT BEKRÄFTA: lagringstid]</mark>
+              Meddelanden och offertförfrågningar som kommer in via e-post: 24 månader efter
+              det senaste meddelandet.
             </li>
             <li>
               Fakturor och annat bokföringsmaterial, även uppgifter för RUT-avdrag: till och med det
@@ -197,8 +193,7 @@ const PrivacyPolicyContent = () => {
               bokföringslagen.
             </li>
             <li>
-              Uppgifter om nycklar och portkoder: raderas när avtalet upphör.{" "}
-              <mark>[ATT BEKRÄFTA]</mark>
+              Uppgifter om nycklar och portkoder: raderas när avtalet upphör.
             </li>
           </ul>
           <p>När uppgifterna inte längre behövs raderar eller avidentifierar vi dem.</p>
