@@ -6,12 +6,25 @@ import Navbar from "../components/Layouts/Navbar";
 import Footer from "../components/Layouts/Footer";
 import QuoteModal from "../components/Common/QuoteModal";
 import AlltidHosAurel from "../components/Common/AlltidHosAurel";
+import HeroCarousel from "../components/Common/HeroCarousel";
 import { QUOTE_FIELDS } from "../config/quoteFields";
 import s from "../styles/home.module.css";
 
 // Home page in the glass + bento design. The shared look (ground, navbar,
 // glass surfaces, type) is in styles/glass.css; the grids are in
 // styles/home.module.css.
+
+// The hero photo cross-fades through four services (Pablo, 2026-12-21). These
+// are the banner WebPs each service page already uses, so nothing new is
+// downloaded that the site did not have.
+const HERO_PHOTOS = [
+  { src: "/images/banners/hemstadning.webp" },
+  { src: "/images/banners/bodstadning.webp" },
+  // Same crops their own pages use (pages/foretag/golvvard.js and
+  // trappstadning.js): these two were shot with the worker high in the frame.
+  { src: "/images/banners/golvvard.webp", position: "center 30%" },
+  { src: "/images/banners/trappstadning.webp", position: "center 25%" },
+];
 
 const CALCULATORS = [
   { href: "/tjanster/hemstadning", label: "Hemstädning" },
@@ -127,7 +140,11 @@ const Index = () => {
           </div>
 
           <div className={`${s.tile} ${s.heroPhoto}`}>
-            <img src="/images/cover2.jpg" alt="Städat vardagsrum med blankt trägolv" />
+            <HeroCarousel
+              slides={HERO_PHOTOS}
+              slideClass={s.heroSlide}
+              activeClass={s.heroSlideOn}
+            />
             <span className={`${s.glassChip} ${s.photoChip}`}>
               <span className={s.dot} /> Hem · Kontor · BRF
             </span>
