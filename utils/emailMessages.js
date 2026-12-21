@@ -20,6 +20,8 @@ import {
   TABLE_CLOSE,
   row,
   priceRow,
+  bullet,
+  priceBullet,
   highlight,
   notice,
   fineprint,
@@ -31,8 +33,8 @@ import {
 
 // The client's "förfrågan mottagen" text (Textosweb.docx, 2026-11-26): the
 // website sends a free, non-binding request, and Aurel answers with an offer.
-// The wished-for date gets the highlight band; the preliminary price stays in
-// the table under it.
+// The wished-for date gets the highlight band; the address and the preliminary
+// price follow as a short bulleted list.
 export function bookingCustomer(data, when) {
   const inner =
     paragraph(`Hej <strong>${escapeHtml(data.name)}</strong>!`) +
@@ -45,11 +47,11 @@ export function bookingCustomer(data, when) {
     // bare date in a highlight band read like a confirmed booking.
     highlight(when, "Önskad tid. Den är inte bokad ännu. Vi bekräftar en tid i prisförslaget.") +
     TABLE_OPEN_SPACED +
-    row("Adress", data.address) +
+    bullet("Adress", data.address) +
     // data.priceLabel and data.priceNote say whether the figure is a month of
     // cleaning or one visit, and whether RUT is already off it: priceBasis()
     // in bookingRules.js.
-    priceRow(data.priceLabel || DEFAULT_PRICE_LABEL, data.totalPrice) +
+    priceBullet(data.priceLabel || DEFAULT_PRICE_LABEL, data.totalPrice) +
     TABLE_CLOSE +
     (data.priceNote ? fineprint(data.priceNote) : "") +
     paragraph("Vi återkommer via e-post med ett prisförslag och information om tillgängliga tider.") +

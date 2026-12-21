@@ -54,7 +54,7 @@ final class EmailLayout
     public const SIGNATURE = "\n            <hr style=\"border: none; border-top: 1px solid #e9ecef; margin: 28px 0 20px;\" />"
         . "\n            <p style=\"margin: 0; font-size: 14px; color: #495057;\">Med vänliga hälsningar,</p>"
         . "\n            <p style=\"margin: 6px 0 0; font-weight: bold; color: #212529;\">Aurel Städ &amp; Allservice AB</p>"
-        . "\n            <p style=\"margin: 4px 0 0; font-size: 13px; color: #6c757d;\">Tel: 076-045 02 28 | "
+        . "\n            <p style=\"margin: 4px 0 0; font-size: 13px; color: #6c757d;\">Tel: 076-045 02 28 | 08-708 97 77 | "
         . 'info@aurelservice.se</p>';
 
     /**
@@ -110,6 +110,50 @@ final class EmailLayout
             . Escape::html($label) . '</td>'
             . "\n                <td style=\"padding: 16px 0 0; font-weight: bold; font-size: 20px; color: "
             . self::BRAND_TEXT . ';">' . Escape::html($value) . ' kr</td>'
+            . "\n              </tr>";
+    }
+
+    /**
+     * A bulleted line. The address and the price are the two facts the
+     * customer checks first, and as a two-column table they read badly: with
+     * only two rows, the long price label ("Preliminart pris efter RUT")
+     * stretched the label column and left the figure at an arbitrary x, which
+     * looked like a rendering fault (Pablo, 2026-12-21). A list has no columns
+     * to misalign. It is a presentation table and not a <ul> because Outlook's
+     * Word engine indents real lists unpredictably.
+     *
+     * @param mixed $value
+     */
+    public static function bullet(string $label, $value): string
+    {
+        if ($value === null || $value === '') {
+            return '';
+        }
+
+        return self::bulletRow($label, Escape::html($value));
+    }
+
+    /** The same line for the figure: bold, brand green, carrying the unit. */
+    public static function priceBullet(string $label, $value): string
+    {
+        return self::bulletRow(
+            $label,
+            '<span style="font-weight: bold; font-size: 17px; color: ' . self::BRAND_TEXT . ';">'
+                . Escape::html($value) . ' kr</span>'
+        );
+    }
+
+    /**
+     * `$content` is HTML: both callers above escape before they get here. The
+     * bullet cell is decorative, so it is hidden from screen readers.
+     */
+    private static function bulletRow(string $label, string $content): string
+    {
+        return "\n              <tr>"
+            . "\n                <td aria-hidden=\"true\" style=\"padding: 5px 0; width: 16px; vertical-align: top; font-size: 15px; line-height: 1.6; color: "
+            . self::BRAND . ';">&bull;</td>'
+            . "\n                <td style=\"padding: 5px 0; font-size: 15px; line-height: 1.6; color: " . self::INK . ';">'
+            . '<strong>' . Escape::html($label) . ':</strong> ' . $content . '</td>'
             . "\n              </tr>";
     }
 
@@ -231,7 +275,7 @@ final class EmailLayout
 </td></tr>
 
 <tr><td style="padding: 22px 40px; background-color: {$panelBg}; border-top: 1px solid {$line}; text-align: center;">
-<p style="margin: 0; font-size: 12px; line-height: 1.6; color: {$muted};">Aurel Städ &amp; Allservice AB — <a href="mailto:info@aurelservice.se" style="color: {$brandText};">info@aurelservice.se</a> — 076-045 02 28</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.6; color: {$muted};">Aurel Städ &amp; Allservice AB — <a href="mailto:info@aurelservice.se" style="color: {$brandText};">info@aurelservice.se</a> — 076-045 02 28 | 08-708 97 77</p>
 <p style="margin: 6px 0 0; font-size: 11px; color: #adb5bd;">Städning i Stockholm med omnejd</p>
 </td></tr>
 

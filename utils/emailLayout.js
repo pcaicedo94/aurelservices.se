@@ -85,6 +85,36 @@ export function priceRow(label, value) {
               </tr>`;
 }
 
+// A bulleted line. The address and the price are the two facts the customer
+// checks first, and as a two-column table they read badly: with only two rows,
+// the long price label ("Preliminart pris efter RUT") stretched the label
+// column and left the figure at an arbitrary x, which looked like a rendering
+// fault (Pablo, 2026-12-21). A list has no columns to misalign. It is a
+// presentation table and not a <ul> because Outlook's Word engine indents real
+// lists unpredictably.
+export function bullet(label, value) {
+  if (value === null || value === undefined || value === "") return "";
+  return bulletRow(label, escapeHtml(value));
+}
+
+// The same line for the figure: bold, brand green, carrying the unit.
+export function priceBullet(label, value) {
+  return bulletRow(
+    label,
+    `<span style="font-weight: bold; font-size: 17px; color: ${BRAND_TEXT};">${escapeHtml(value)} kr</span>`
+  );
+}
+
+// `content` is HTML: both callers above escape before they get here. The
+// bullet cell is decorative, so it is hidden from screen readers.
+function bulletRow(label, content) {
+  return `
+              <tr>
+                <td aria-hidden="true" style="padding: 5px 0; width: 16px; vertical-align: top; font-size: 15px; line-height: 1.6; color: ${BRAND};">&bull;</td>
+                <td style="padding: 5px 0; font-size: 15px; line-height: 1.6; color: ${INK};"><strong>${escapeHtml(label)}:</strong> ${content}</td>
+              </tr>`;
+}
+
 // Good news, at the top of the body: the request reached us, the message
 // arrived. It states a fact, never a promise — bookingCustomer() uses it for
 // the time the customer ASKED for, which Aurel has not yet agreed to, so that
@@ -139,7 +169,7 @@ export const SIGNATURE = `
             <hr style="border: none; border-top: 1px solid ${LINE}; margin: 28px 0 20px;" />
             <p style="margin: 0; font-size: 14px; color: ${BODY};">Med vänliga hälsningar,</p>
             <p style="margin: 6px 0 0; font-weight: bold; color: ${INK};">Aurel Städ &amp; Allservice AB</p>
-            <p style="margin: 4px 0 0; font-size: 13px; color: ${MUTED};">Tel: 076-045 02 28 | info@aurelservice.se</p>`;
+            <p style="margin: 4px 0 0; font-size: 13px; color: ${MUTED};">Tel: 076-045 02 28 | 08-708 97 77 | info@aurelservice.se</p>`;
 
 // `heading` and `preheader` are plain text and are escaped here. `inner` is
 // HTML built by the caller.
@@ -182,7 +212,7 @@ export function shell(heading, inner, preheader = "") {
 </td></tr>
 
 <tr><td style="padding: 22px 40px; background-color: ${PANEL_BG}; border-top: 1px solid ${LINE}; text-align: center;">
-<p style="margin: 0; font-size: 12px; line-height: 1.6; color: ${MUTED};">Aurel Städ &amp; Allservice AB — <a href="mailto:info@aurelservice.se" style="color: ${BRAND_TEXT};">info@aurelservice.se</a> — 076-045 02 28</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.6; color: ${MUTED};">Aurel Städ &amp; Allservice AB — <a href="mailto:info@aurelservice.se" style="color: ${BRAND_TEXT};">info@aurelservice.se</a> — 076-045 02 28 | 08-708 97 77</p>
 <p style="margin: 6px 0 0; font-size: 11px; color: #adb5bd;">Städning i Stockholm med omnejd</p>
 </td></tr>
 
