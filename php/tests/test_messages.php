@@ -37,10 +37,16 @@ Check::contains('greets the customer by name', $customer, 'Hej <strong>Åsa Öbe
 Check::contains('names the service', $customer, '<strong>Hemstädning</strong>');
 Check::contains('shows the Swedish date and time', $customer, '8 juli 2026 kl. 10:00');
 Check::contains('shows the address', $customer, 'Ängsvägen 3, Stockholm');
-Check::contains('shows the price without a trailing .0', $customer, '>2650 kr</td>');
+Check::contains('shows the price without a trailing .0', $customer, '>2650 kr</span>');
+// The address and the price are a bulleted list, not a two-column table:
+// the long price label used to stretch the label column and leave the figure
+// at an arbitrary x (Pablo, 2026-12-21).
+Check::contains('the address is a bulleted line', $customer, '<strong>Adress:</strong> Ängsvägen 3, Stockholm');
+Check::contains('and so is the price, bold and in brand green', $customer, '<strong>Preliminärt pris per månad:</strong> <span style="font-weight: bold; font-size: 17px; color: #1f7a5c;">2650 kr</span>');
+Check::notContains('the old price cell is gone', $customer, 'font-size: 20px');
 Check::contains('keeps the signature', $customer, 'Med vänliga hälsningar,');
 Check::contains('and the company name in it', $customer, 'Aurel Städ &amp; Allservice AB');
-Check::contains('and the phone number', $customer, 'Tel: 076-045 02 28');
+Check::contains('and both phone numbers', $customer, 'Tel: 076-045 02 28 | 08-708 97 77');
 Check::contains('heading', $customer, 'Tack för din förfrågan!');
 // A monthly total shown as if it were the price of one cleaning is the kind of
 // mistake the customer only finds on the invoice. The label has to carry the
@@ -71,7 +77,7 @@ Check::contains('and the second one', $admin, '>Rum</td>');
 // is on the customer's copy too, which it was not before.
 Check::contains('footer names the company', $admin, 'Aurel Städ &amp; Allservice AB —');
 Check::contains('footer links the inbox', $admin, 'href="mailto:info@aurelservice.se"');
-Check::contains('footer gives the phone number', $admin, '076-045 02 28');
+Check::contains('footer gives both phone numbers', $admin, '076-045 02 28 | 08-708 97 77');
 Check::contains('the customer copy has the footer too', $customer, 'href="mailto:info@aurelservice.se"');
 // pages/api/booking.js needed a "could not be saved" banner because the
 // database write came last and was only logged. Here the row exists before any

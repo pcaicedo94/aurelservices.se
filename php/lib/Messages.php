@@ -24,8 +24,8 @@ final class Messages
     /**
      * The client's "förfrågan mottagen" text (Textosweb.docx, 2026-11-26): the
      * website sends a free, non-binding request, and Aurel answers with an
-     * offer. The wished-for date gets the highlight band; the preliminary
-     * price stays in the table under it.
+     * offer. The wished-for date gets the highlight band; the address and the
+     * preliminary price follow as a short bulleted list.
      *
      * @param array<string,mixed> $data
      */
@@ -48,8 +48,8 @@ final class Messages
             // bare date in a highlight band read like a confirmed booking.
             . EmailLayout::highlight($when, 'Önskad tid. Den är inte bokad ännu. Vi bekräftar en tid i prisförslaget.')
             . EmailLayout::TABLE_OPEN_SPACED
-            . EmailLayout::row('Adress', $data['address'])
-            . EmailLayout::priceRow($priceLabel, $price)
+            . EmailLayout::bullet('Adress', $data['address'])
+            . EmailLayout::priceBullet($priceLabel, $price)
             . EmailLayout::TABLE_CLOSE
             . ($priceNote === '' ? '' : EmailLayout::fineprint($priceNote))
             . EmailLayout::paragraph('Vi återkommer via e-post med ett prisförslag och information om tillgängliga tider.')
