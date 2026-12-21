@@ -248,7 +248,7 @@ const Index = () => {
         {/* ---------- 5. CTA ---------- */}
         <section className={`${s.wrap} ${s.ctaWrap}`} aria-labelledby="cta-title">
           <div className={`${s.tile} ${s.cta}`}>
-            <img src="/images/peaceful.jpg" alt="" loading="lazy" />
+            <img src="/images/redo-for-ett-renare-hem.webp" alt="" loading="lazy" />
             <div className={`${s.glass} ${s.ctaCard}`}>
               <h2 id="cta-title" className={s.h2}>Redo för ett renare hem?</h2>
               <p className={s.body}>Boka på webben eller ring oss direkt.</p>

@@ -448,6 +448,9 @@ final class BookingRules
                 'format' => static fn (string $v): string => $v . ' kr'],
             ['key' => 'trialPrice', 'label' => 'Provstädning (enstaka pris)',
                 'format' => static fn (string $v): string => $v . ' kr'],
+            // Free text, last, so it reads as a note after the calculated
+            // part of the request (client, 2026-12-14).
+            ['key' => 'extraHelp', 'label' => 'Behöver även hjälp med', 'format' => null],
             ['key' => 'termsAccepted', 'label' => 'Bokningsvillkor',
                 'format' => static fn (string $v): string => 'Godkända'],
         ];

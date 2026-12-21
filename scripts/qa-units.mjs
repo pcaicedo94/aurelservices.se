@@ -291,6 +291,21 @@ check("base price labelled", details.Grundpris, "1200 kr");
 check("unknown fields are kept under their own key", details.balconies, "2");
 check("core fields are not repeated", details.name, undefined);
 check("objects are not rendered", details.nested, undefined);
+// The free-text field the client asked for on 2026-12-14. It must be a known
+// field here too, or the two implementations label it differently.
+const helpDetails = Object.fromEntries(
+  collectBookingDetails({ ...validBody, extraHelp: "Jag vill även ha kylen rengjord invändigt." })
+);
+check(
+  "the free-text field gets its Swedish label",
+  helpDetails["Behöver även hjälp med"],
+  "Jag vill även ha kylen rengjord invändigt."
+);
+check(
+  "an empty free-text field adds no row",
+  Object.fromEntries(collectBookingDetails({ ...validBody, extraHelp: "" }))["Behöver även hjälp med"],
+  undefined
+);
 const description = bookingEventDescription(valid.data, collectBookingDetails(detailBody));
 checkTrue("event description has the contact preference", description.includes("Kontaktmetod: Bli uppringd"));
 checkTrue(

@@ -11,7 +11,7 @@ import DateTimeField from "../../components/Booking/DateTimeField";
 import FieldError, { invalidClass } from "../../components/Booking/FieldError";
 import useBookingFlow from "../../lib/booking/useBookingFlow";
 import useBookingDate from "../../lib/booking/useBookingDate";
-import { bookingHint, isQuoteOnly, parseArea, parseCount, QUOTE_ONLY_HINT } from "../../lib/booking/rules";
+import { bookingHint, isQuoteOnly, parseArea, QUOTE_ONLY_HINT } from "../../lib/booking/rules";
 import Seo from "../../components/Common/Seo";
 import { HowItWorks, IncludedAccordion, ServiceSections } from "../../components/ServiceContent/ServiceContent";
 import { storDifference, storIncluded, storSteps } from "../../content/services/storstadning";
@@ -19,6 +19,9 @@ import {
   deepCleaningBasePrice,
   DEEP_CLEANING_EXTRAS,
   DEEP_CLEANING_QUOTE_ABOVE_AREA,
+  DEEP_CLEANING_WINDOW_PRICES,
+  DEEP_CLEANING_WINDOW_QUOTE_ABOVE_AREA,
+  DEEP_CLEANING_WINDOW_QUOTE_FROM_ROOMS,
   SOILING_SURCHARGE_MAX_PERCENT,
 } from "../../lib/pricing";
 import {
@@ -30,7 +33,21 @@ import {
   roundKronor,
 } from "../../lib/booking/format";
 
-const MAX_WALLS = 20;
+// The add-on fönsterputs, priced by home size. The last option is quoted, like
+// the standalone service: "5 rum och kök eller större än 120 m² - Offereras".
+const WINDOW_QUOTE = "quote";
+const WINDOW_OPTIONS = [
+  ...Object.entries(DEEP_CLEANING_WINDOW_PRICES).map(([rooms, price]) => ({
+    value: rooms,
+    price,
+    label: `${rooms} rum och kök – ${price} kr`,
+  })),
+  {
+    value: WINDOW_QUOTE,
+    price: null,
+    label: `${DEEP_CLEANING_WINDOW_QUOTE_FROM_ROOMS} rum och kök eller större än ${DEEP_CLEANING_WINDOW_QUOTE_ABOVE_AREA} m² – Offereras`,
+  },
+];
 
 const CONTACT_PREFERENCES = { call: "Bli uppringd", visit: "Få ett hembesök" };
 
@@ -40,14 +57,11 @@ const DeepCleaning = () => {
   const [showQuote, setShowQuote] = useState(false);
   const date = useBookingDate();
 
-  // Extra services checkboxes
-  const [hasKylFrys, setHasKylFrys] = useState(false);
-  const [hasKylFrysDefrost, setHasKylFrysDefrost] = useState(false);
-  const [hasDiskmaskin, setHasDiskmaskin] = useState(false);
-  const [hasKapGarderob, setHasKapGarderob] = useState(false);
+  // Add-ons. Since 2026-12-14 only two are left: Balkong/Förråd, charged per
+  // hour, and fönsterputs at the reduced price that follows a storstädning.
   const [hasForrad, setHasForrad] = useState(false);
-  const [hasTvattmaskin, setHasTvattmaskin] = useState(false);
-  const [vaggtvatt, setVaggtvatt] = useState("0");
+  const [hasWindows, setHasWindows] = useState(false);
+  const [windowRooms, setWindowRooms] = useState("");
 
   // Booking steps (contact form, confirmation) shared by all booking pages
   const flow = useBookingFlow();
@@ -57,37 +71,51 @@ const DeepCleaning = () => {
   // current inputs and never keep a price from values that were cleared.
   // Homes above this size are quoted ("Offereras"), not priced online.
   const area = parseArea(size, { max: DEEP_CLEANING_QUOTE_ABOVE_AREA });
-  const walls = parseCount(vaggtvatt, { min: 0, max: MAX_WALLS, emptyValue: 0 });
-  const wallCount = walls.status === "ok" ? walls.value : 0;
   const basePrice = area.status === "ok" ? deepCleaningBasePrice(area.value) : null;
 
+  // Fönsterputs: a price only for the four sizes the list prices; the fifth
+  // option, like a home over the area limit, turns the whole request into a
+  // quote rather than a number.
+  const windowChoice = hasWindows
+    ? WINDOW_OPTIONS.find((option) => option.value === windowRooms) || null
+    : null;
+  const windowNeedsQuote = windowChoice?.value === WINDOW_QUOTE;
+
+  // Balkong/Förråd is charged per hour and the hours are unknown until someone
+  // is in the home, so it is offered and shown but never added to the total.
+  // The summary says so, and the offer carries the amount.
   const extras = [
-    { selected: hasKylFrys, label: "Kyl/Frys invändigt (ej avfrostning)", price: DEEP_CLEANING_EXTRAS.kylFrys },
-    { selected: hasKylFrysDefrost, label: "Kyl/Frys med avfrostning", price: DEEP_CLEANING_EXTRAS.kylFrysDefrost },
-    { selected: hasDiskmaskin, label: "Diskmaskin invändigt", price: DEEP_CLEANING_EXTRAS.diskmaskin },
-    { selected: hasKapGarderob, label: "Skåp och garderober invändigt", price: DEEP_CLEANING_EXTRAS.kapGarderob },
-    { selected: hasForrad, label: "Förråd", price: DEEP_CLEANING_EXTRAS.forrad },
-    { selected: hasTvattmaskin, label: "Tvättmaskin/torktumlare invändigt", price: DEEP_CLEANING_EXTRAS.tvattmaskin },
     {
-      selected: wallCount > 0,
-      label: `Väggtvätt (${wallCount} vägg${wallCount > 1 ? "ar" : ""})`,
-      price: wallCount * DEEP_CLEANING_EXTRAS.vaggtvatt,
+      selected: hasForrad,
+      label: `Balkong/Förråd (${DEEP_CLEANING_EXTRAS.forrad} kr/timme)`,
+      price: 0,
+    },
+    {
+      selected: Boolean(windowChoice),
+      label: windowNeedsQuote
+        ? "Fönsterputsning (offereras)"
+        : `Fönsterputsning (${windowChoice?.value} rum och kök)`,
+      price: windowChoice?.price || 0,
     },
   ].filter((extra) => extra.selected);
   const extrasLabel = extras.map((extra) => extra.label).join(", ");
 
   const totalPrice =
-    basePrice !== null && walls.status === "ok"
+    basePrice !== null && !windowNeedsQuote
       ? roundKronor(extras.reduce((sum, extra) => sum + extra.price, basePrice))
       : null;
 
   const hint = bookingHint([
     { label: "storlek", status: area.status },
-    { label: "antal väggar", status: walls.status },
+    { label: "bostadens storlek för fönsterputs", status: hasWindows && !windowRooms ? "empty" : "ok" },
     { label: "datum", status: date.check.status },
     { label: "kontaktmetod", status: CONTACT_PREFERENCES[contactPreference] ? "ok" : "empty" },
   ]);
-  const needsQuote = isQuoteOnly({ outOfRange: area.status === "quote", hint, price: totalPrice });
+  const needsQuote = isQuoteOnly({
+    outOfRange: area.status === "quote" || windowNeedsQuote,
+    hint,
+    price: totalPrice,
+  });
 
   // Calculator part of the booking payload; the contact form adds the rest.
   const buildPayload = () => ({
@@ -106,13 +134,9 @@ const DeepCleaning = () => {
     setSize("");
     date.setDateTime("");
     setContactPreference("");
-    setHasKylFrys(false);
-    setHasKylFrysDefrost(false);
-    setHasDiskmaskin(false);
-    setHasKapGarderob(false);
     setHasForrad(false);
-    setHasTvattmaskin(false);
-    setVaggtvatt("0");
+    setHasWindows(false);
+    setWindowRooms("");
   };
 
   const handleBooked = (payload) => {
@@ -167,7 +191,8 @@ const DeepCleaning = () => {
             <strong>Viktig information:</strong> Vid kraftig nedsmutsning kan ett pristillägg på upp
             till {SOILING_SURCHARGE_MAX_PERCENT.deepcleaning} procent tillkomma. Du informeras alltid
             på plats och ska godkänna pristillägget innan vi utför något extra arbete.{" "}
-            <strong>OBS!</strong> Fönsterputs ingår inte men kan bokas som tilläggstjänst.
+            <strong>OBS!</strong> Fönsterputs ingår inte, men kan bokas som tillval i beräkningen
+            nedan till ett lägre pris än om du bokar den separat.
           </div>
         </div>
 
@@ -205,102 +230,59 @@ const DeepCleaning = () => {
                   <input
                     type="checkbox"
                     className="form-check-input"
-                    id="kylfrys"
-                    checked={hasKylFrys}
-                    onChange={(e) => {
-                      setHasKylFrys(e.target.checked);
-                      // The two fridge options exclude each other.
-                      if (e.target.checked) setHasKylFrysDefrost(false);
-                    }}
-                  />
-                  <label className="form-check-label" htmlFor="kylfrys">
-                    {`Kyl/Frys invändigt (ej avfrostning) - ${DEEP_CLEANING_EXTRAS.kylFrys} kr`} <RutTag />
-                  </label>
-                </div>
-                <div className="form-check">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    id="kylfrysdefrost"
-                    checked={hasKylFrysDefrost}
-                    onChange={(e) => {
-                      setHasKylFrysDefrost(e.target.checked);
-                      if (e.target.checked) setHasKylFrys(false);
-                    }}
-                  />
-                  <label className="form-check-label" htmlFor="kylfrysdefrost">
-                    {`Kyl/Frys med avfrostning - ${DEEP_CLEANING_EXTRAS.kylFrysDefrost} kr`} <RutTag />
-                  </label>
-                </div>
-                <div className="form-check">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    id="diskmaskin"
-                    checked={hasDiskmaskin}
-                    onChange={(e) => setHasDiskmaskin(e.target.checked)}
-                  />
-                  <label className="form-check-label" htmlFor="diskmaskin">
-                    {`Diskmaskin invändigt - ${DEEP_CLEANING_EXTRAS.diskmaskin} kr`} <RutTag />
-                  </label>
-                </div>
-                <div className="form-check">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    id="kapgarderob"
-                    checked={hasKapGarderob}
-                    onChange={(e) => setHasKapGarderob(e.target.checked)}
-                  />
-                  <label className="form-check-label" htmlFor="kapgarderob">
-                    {`Skåp och garderober invändigt - ${DEEP_CLEANING_EXTRAS.kapGarderob} kr`} <RutTag />
-                  </label>
-                </div>
-                <div className="form-check">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
                     id="forrad"
                     checked={hasForrad}
                     onChange={(e) => setHasForrad(e.target.checked)}
                   />
                   <label className="form-check-label" htmlFor="forrad">
-                    {`Balkong/Förråd - ${DEEP_CLEANING_EXTRAS.forrad} kr`} <RutTag />
+                    {`Balkong/Förråd - ${DEEP_CLEANING_EXTRAS.forrad} kr/timme`} <RutTag />
                   </label>
                 </div>
+                {hasForrad && (
+                  <small className="form-text text-muted">
+                    Antalet timmar bedöms på plats, så beloppet ingår inte i summan nedan. Du får
+                    det i vårt prisförslag.
+                  </small>
+                )}
+
                 <div className="form-check">
                   <input
                     type="checkbox"
                     className="form-check-input"
-                    id="tvattmaskin"
-                    checked={hasTvattmaskin}
-                    onChange={(e) => setHasTvattmaskin(e.target.checked)}
+                    id="fonsterputs"
+                    checked={hasWindows}
+                    onChange={(e) => {
+                      setHasWindows(e.target.checked);
+                      if (!e.target.checked) setWindowRooms("");
+                    }}
                   />
-                  <label className="form-check-label" htmlFor="tvattmaskin">
-                    {`Tvättmaskin/torktumlare invändigt - ${DEEP_CLEANING_EXTRAS.tvattmaskin} kr`} <RutTag />
+                  <label className="form-check-label" htmlFor="fonsterputs">
+                    Fönsterputsning <RutTag />
                   </label>
                 </div>
-                <div className="form-group mt-3">
-                  <label htmlFor="vaggtvatt">{`Väggtvätt (${DEEP_CLEANING_EXTRAS.vaggtvatt} kr per vägg)`} <RutTag /></label>
-                  <input
-                    type="number"
-                    id="vaggtvatt"
-                    className={`form-control${walls.status === "invalid" ? ` ${invalidClass}` : ""}`}
-                    placeholder="Antal väggar"
-                    min="0"
-                    max={MAX_WALLS}
-                    step="1"
-                    inputMode="numeric"
-                    value={vaggtvatt}
-                    onChange={(e) => setVaggtvatt(e.target.value)}
-                    aria-invalid={walls.status === "invalid" || undefined}
-                    aria-describedby={walls.status === "invalid" ? "vaggtvatt-error" : undefined}
-                  />
-                  <FieldError id="vaggtvatt-error">
-                    {walls.status === "invalid" &&
-                      `Ange antal väggar som ett heltal mellan 0 och ${MAX_WALLS}.`}
-                  </FieldError>
-                </div>
+                <small className="form-text text-muted">
+                  Fönsterputsning ingår inte i ordinarie storstädning men kan bokas som
+                  tilläggstjänst till ett lägre pris tillsammans med din storstädning.
+                </small>
+                {hasWindows && (
+                  <div className="form-group mt-2">
+                    <label htmlFor="fonsterputsStorlek">Välj bostadens storlek</label>
+                    <select
+                      id="fonsterputsStorlek"
+                      className="form-control"
+                      value={windowRooms}
+                      onChange={(e) => setWindowRooms(e.target.value)}
+                      required
+                    >
+                      <option value="">Välj storlek</option>
+                      {WINDOW_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
 
               <DateTimeField
@@ -342,6 +324,9 @@ const DeepCleaning = () => {
                 <strong>Baspris:</strong> {needsQuote ? "Offereras" : <RutPrice amount={basePrice} />}
               </li>
               <li>
+                <strong>Tillägg:</strong> {extrasLabel || "Inga"}
+              </li>
+              <li>
                 <strong>Önskat datum och tid:</strong> {describeDate(date)}
               </li>
               <li>
@@ -351,6 +336,11 @@ const DeepCleaning = () => {
                 <strong>Preliminärt totalpris:</strong>{" "}
                 {needsQuote ? "Offereras" : <RutPrice amount={totalPrice} />}
               </li>
+              {hasForrad && !needsQuote && (
+                <li className="text-muted">
+                  Balkong/Förråd debiteras per timme och ingår inte i summan ovan.
+                </li>
+              )}
             </BookingSummary>
           </div>
 

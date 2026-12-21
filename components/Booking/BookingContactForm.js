@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import useBookingSubmit from "../../lib/booking/useBookingSubmit";
+import { EXTRA_HELP_LABEL, EXTRA_HELP_MAX_LENGTH } from "../../lib/booking/extraHelp";
 import styles from "./Booking.module.css";
 
-const EMPTY_CONTACT = { name: "", email: "", phone: "", address: "" };
+const EMPTY_CONTACT = { name: "", email: "", phone: "", address: "", extraHelp: "" };
 
 // Contact step of a booking request. It owns the visitor's details, the
 // anti-spam fields and the request state; the page supplies the calculator
@@ -134,6 +135,22 @@ const BookingContactForm = ({
             value={contact.address}
             onChange={update("address")}
             required
+          />
+        </div>
+
+        {/* Client, 2026-12-14: one free-text field for anything the calculator
+            does not ask about. It is optional and goes to the admin mail as a
+            detail row. */}
+        <div className="form-group">
+          <label htmlFor="extraHelp">{EXTRA_HELP_LABEL}</label>
+          <textarea
+            id="extraHelp"
+            className="form-control"
+            rows={3}
+            maxLength={EXTRA_HELP_MAX_LENGTH}
+            placeholder="Valfritt – berätta gärna om du behöver hjälp med något mer."
+            value={contact.extraHelp}
+            onChange={update("extraHelp")}
           />
         </div>
 

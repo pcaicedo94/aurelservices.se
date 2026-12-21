@@ -237,6 +237,9 @@ export const BOOKING_DETAIL_FIELDS = [
   { key: "hourlyRate", label: "Timpris", format: (v) => `${v} kr/tim` },
   { key: "pricePerUnit", label: "Pris per enhet", format: (v) => `${v} kr` },
   { key: "trialPrice", label: "Provstädning (enstaka pris)", format: (v) => `${v} kr` },
+  // Free text, last, so it reads as a note after the calculated part of the
+  // request (client, 2026-12-14).
+  { key: "extraHelp", label: "Behöver även hjälp med" },
   { key: "termsAccepted", label: "Bokningsvillkor", format: () => "Godkända" },
 ];
 

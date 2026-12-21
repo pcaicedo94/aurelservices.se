@@ -1,9 +1,10 @@
 // Storstädning — client copy from Textosweb.docx, "STORSTÄDNING" (2026-11-26).
 import {
-  DEEP_CLEANING_EXTRAS,
   CANCELLATION_NOTICE_DAYS,
   CANCELLATION_NOTICE_HOURS,
+  MOVE_GUARANTEE_HOURS,
 } from "../../lib/pricing";
+import { EXTRA_HELP_LABEL } from "../../lib/booking/extraHelp";
 
 export const storDifference = {
   title: "Vad är skillnaden mellan storstädning och hemstädning?",
@@ -67,7 +68,7 @@ export const storIncluded = {
       ],
       afterTitle: "Bra att veta:",
       afterItems: [
-        "Invändig rengöring av kyl, frys, ugn, köksskåp och lådor ingår inte i vår ordinarie storstädning, med undantag för den översta besticklådan och skåpet där sopbehållaren finns.",
+        "Invändig rengöring av kyl, frys, diskmaskin, köksskåp och lådor ingår inte i vår ordinarie storstädning, med undantag för den översta besticklådan och skåpet där sopbehållaren finns.",
         "Önskar du en mer omfattande rengöring av dessa utrymmen? Kontakta oss gärna så hjälper vi dig att boka det som en tilläggstjänst.",
       ],
     },
@@ -115,17 +116,16 @@ export const storIncluded = {
     },
     {
       title: "Tilläggstjänster",
-      intro: "Vi kan också hjälpa dig med följande, som du väljer i kalkylatorn nedan. Priserna är inklusive moms och efter RUT-avdrag.",
+      intro: "Vi kan även hjälpa dig med följande tilläggstjänster:",
       items: [
-        `Kyl och frys invändigt, utan avfrostning – ${DEEP_CLEANING_EXTRAS.kylFrys} kr`,
-        `Kyl och frys med avfrostning – ${DEEP_CLEANING_EXTRAS.kylFrysDefrost} kr`,
-        `Diskmaskin invändigt – ${DEEP_CLEANING_EXTRAS.diskmaskin} kr`,
-        `Skåp och garderober invändigt – ${DEEP_CLEANING_EXTRAS.kapGarderob} kr`,
-        `Balkong eller förråd – ${DEEP_CLEANING_EXTRAS.forrad} kr`,
-        `Tvättmaskin eller torktumlare invändigt – ${DEEP_CLEANING_EXTRAS.tvattmaskin} kr`,
-        `Väggtvätt – ${DEEP_CLEANING_EXTRAS.vaggtvatt} kr per vägg`,
+        "Invändig rengöring av kyl och frys",
+        "Invändig rengöring av diskmaskin",
+        "Invändig rengöring av skåp och garderober",
       ],
-      notes: ["Fönsterputs ingår inte i storstädningen men kan bokas som en egen tjänst."],
+      notes: [
+        `Om du önskar någon av dessa tilläggstjänster, ange detta i fältet ”${EXTRA_HELP_LABEL}” i bokningsformuläret. Vi återkommer med pris i samband med din bokningsförfrågan.`,
+        "Fönsterputs ingår inte i storstädningen men kan bokas som en separat tjänst.",
+      ],
     },
   ],
 };
@@ -139,10 +139,11 @@ export const storIncluded = {
 // ("kostnadsfri och ej bindande", Textosweb 2026-11-26) and Pablo's decision of
 // 2026-11-28 that a förfrågan does not reserve the hour.
 //
-// Step 4 deliberately does NOT promise the 48 h guarantee: terms
-// .satisfactionGuaranteeHours in config/prices.json applies to "movecleaning"
-// only. Bokningsvillkor point 12 gives every other service "så snart som
-// möjligt" with no deadline, so that is what this says.
+// Step 4 promises the 48 h guarantee since the client asked for it on
+// 2026-12-14 and Pablo widened terms.satisfactionGuaranteeHours.appliesTo in
+// config/prices.json to every service the next day. Until then this step said
+// "så snart som möjligt", which is what Bokningsvillkor point 12 used to give
+// every service but flyttstädning.
 export const storSteps = {
   intro:
     "Storstädning är en engångsstädning. Du bokar den när du behöver den, utan avtal och utan bindningstid.",
@@ -161,7 +162,7 @@ export const storSteps = {
     },
     {
       title: "Efter städningen",
-      text: `Är något inte som du förväntade dig hör du av dig så snart som möjligt, så åtgärdar vi det. Behöver du avboka går det kostnadsfritt senast ${CANCELLATION_NOTICE_HOURS} timmar (${CANCELLATION_NOTICE_DAYS} dagar) före avtalad starttid.`,
+      text: `Skulle något ha missats har du ${MOVE_GUARANTEE_HOURS} timmar efter avslutad städning på dig att kontakta oss, så åtgärdar vi det utan extra kostnad. Behöver du avboka går det kostnadsfritt senast ${CANCELLATION_NOTICE_HOURS} timmar (${CANCELLATION_NOTICE_DAYS} dagar) före avtalad starttid.`,
     },
   ],
 };

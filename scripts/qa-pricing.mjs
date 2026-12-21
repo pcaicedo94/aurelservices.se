@@ -28,6 +28,7 @@ import {
   CONTAINER_WEEKS_PER_MONTH,
   deepCleaningBasePrice,
   DEEP_CLEANING_EXTRAS,
+  DEEP_CLEANING_WINDOW_PRICES,
   DEEP_CLEANING_QUOTE_ABOVE_AREA,
   estimateHours,
   homeCleaningHourlyRate,
@@ -183,26 +184,23 @@ const PAGE_RATES = {
     extraBagePlain: WINDOW_EXTRA_BAGE_PRICES.plain,
     extraBageSprojs: WINDOW_EXTRA_BAGE_PRICES.sprojs,
   },
-  "pages/foretag/kontorsstadning.js": {
-    ...Object.fromEntries(
-      Object.entries(OFFICE_FREQUENCIES).map(([id, plan]) => [`${id}/mes`, plan.hourlyRate])
-    ),
-    baseHours: OFFICE_TIME_ESTIMATE.baseHours,
-    hoursPerSqm: OFFICE_TIME_ESTIMATE.hoursPerSqm,
-  },
-  "pages/foretag/bodstadning.js": {
-    ...Object.fromEntries(
-      S.containercleaning.tiers.flatMap((tier, index) =>
-        Object.entries(tier.pricePerUnitByVisitsPerWeek).map(([visits, price]) => [
-          `tramo ${index + 1}, ${visits}/semana`,
-          price,
-        ])
-      )
-    ),
-    quoteAboveUnits: CONTAINER_MAX_UNITS_ONLINE,
-    weeksPerMonth: CONTAINER_WEEKS_PER_MONTH,
-  },
+  // kontorsstädning y bodstädning ya no están aquí: el cliente retiró sus
+  // calculadoras el 2026-12-14 y las dos páginas se cotizan a mano. Sus tarifas
+  // siguen en prices.json porque el chatbot las nombra.
 };
+
+// Las páginas que ya no calculan nada tampoco pueden llevar cifras escritas a
+// mano, así que se revisan igual, solo que al revés: sin precios y sin formulario.
+const QUOTE_ONLY_PAGES = ["pages/foretag/kontorsstadning.js", "pages/foretag/bodstadning.js"];
+
+console.log("=== Las páginas de empresa ya no calculan precios ===");
+for (const file of QUOTE_ONLY_PAGES) {
+  const source = read(file);
+  const problems = [];
+  if (/\d{3,}\s*kr/.test(source)) problems.push("escribe un precio a mano");
+  if (/BookingSummary|BookingContactForm/.test(source)) problems.push("sigue teniendo calculadora");
+  check(file, problems.join(", ") || "sin precios ni calculadora", "sin precios ni calculadora");
+}
 
 console.log("=== Ninguna calculadora guarda tarifas propias ===");
 for (const [file, rates] of Object.entries(PAGE_RATES)) {
@@ -412,19 +410,11 @@ const PRISLISTA = {
     { from: 101, to: 149, price: 5190 },
   ],
   deepQuoteFrom: 151,
-  // The 2027 list prices only two storstädning add-ons, and by the hour. The
-  // site keeps the fixed prices the client confirmed on 2026-09-17; see the
-  // findings below and Q18b in config/prices.json.
-  deepExtrasHourlyFrom2027: { kapGarderob: 200, forrad: 170 },
-  deepExtrasKept: {
-    kylFrys: 360,
-    kylFrysDefrost: 500,
-    diskmaskin: 250,
-    kapGarderob: 360,
-    forrad: 300,
-    tvattmaskin: 390,
-    vaggtvatt: 250,
-  },
+  // On 2026-12-14 the client cut the storstädning add-ons to one, Balkong/
+  // Förråd, and made it hourly: 250 kr/timme. The three he dropped are quoted
+  // on request instead, and fönsterputs joined as a discounted add-on.
+  deepExtrasKept: { forrad: 250 },
+  deepWindowTillval: { 1: 690, 2: 790, 3: 890, 4: 990 },
   move: [
     { from: 1, to: 50, perSqm: 60, min: 2990 },
     { from: 51, to: 70, perSqm: 55, min: 3290 },
@@ -488,20 +478,46 @@ check(
   deepMismatches.join(", ") || "coincide",
   "coincide"
 );
-// The add-ons are deliberately unchanged by the 2027 list: it names only two of
-// the seven, and of the 2026 list only 3 of 7 pages ever reached us, so silence
-// in one sheet is not evidence that Aurel stopped selling the rest (Q18b).
+// Only one add-on is left in the calculator since 2026-12-14, and it is hourly.
 for (const [id, price] of Object.entries(PRISLISTA.deepExtrasKept)) {
   check(
-    `Storstädning tillägg "${S.deepcleaning.extras[id].label}" sigue en ${price} kr`,
+    `Storstädning tillägg "${S.deepcleaning.extras[id].label}" está en ${price} kr/timme`,
     DEEP_CLEANING_EXTRAS[id],
     price
   );
 }
 check(
-  "Storstädning: los siete tillägg siguen ahí",
+  "Storstädning: solo queda un tillägg en la calculadora",
   Object.keys(S.deepcleaning.extras).length,
   Object.keys(PRISLISTA.deepExtrasKept).length
+);
+check(
+  "Storstädning: Balkong/Förråd no se suma al total, se cobra por hora",
+  S.deepcleaning.extras.forrad.addedToCalculatorTotal,
+  false
+);
+// Fönsterputs como tillval: segunda tabla, más barata que la tjänst suelta.
+for (const [rooms, price] of Object.entries(PRISLISTA.deepWindowTillval)) {
+  check(
+    `Fönsterputs como tillval: ${rooms} rum och kök cuesta ${price} kr`,
+    DEEP_CLEANING_WINDOW_PRICES[rooms],
+    price
+  );
+  check(
+    `Fönsterputs como tillval: ${rooms} rum es más barato que la tjänst suelta`,
+    DEEP_CLEANING_WINDOW_PRICES[rooms] < S.windowcleaning.rooms[rooms],
+    true
+  );
+}
+check(
+  "Fönsterputs como tillval: offert desde 5 rum, igual que la tjänst suelta",
+  S.deepcleaning.windowCleaningTillval.quote.fromRooms,
+  S.windowcleaning.quote.fromRooms
+);
+check(
+  "Fönsterputs como tillval: offert por encima de 120 m²",
+  S.deepcleaning.windowCleaningTillval.quote.aboveSqm,
+  S.windowcleaning.quote.aboveSqm
 );
 
 // Every m² from 1 to 150 against the printed table, plus the sizes the list no
@@ -707,7 +723,7 @@ for (const [id, extra] of Object.entries(S.movecleaning.extras)) {
 }
 finding(
   "Q17",
-  `"Kyl/Frys med avfrostning" cuesta ${MOVE_CLEANING_EXTRAS.kylFrysDefrost} kr en flyttstädning y ${DEEP_CLEANING_EXTRAS.kylFrysDefrost} kr en storstädning.`
+  "El 2026-12-14 el cliente retiró \"Kyl/Frys med avfrostning\" y \"Persienner\" de flyttstädning: ya no se venden como tillval y el cliente descongela antes de que lleguemos."
 );
 const biytorHours = Number(estimateHours(80, MOVE_TIME_ESTIMATE).toFixed(2));
 finding(
@@ -715,21 +731,23 @@ finding(
   `Biytor = ${MOVE_CLEANING_EXTRAS.biytor} kr × horas estimadas de TODA la vivienda: 80 m² → ${biytorHours} h → +${kr(biytorHours * MOVE_CLEANING_EXTRAS.biytor)}, sin relación con el tamaño del trastero o balcón.`
 );
 
-// Q18b deep-cleaning extras: what the 2027 list says about each one.
-for (const [id, extra] of Object.entries(S.deepcleaning.extras)) {
-  const hourly = PRISLISTA.deepExtrasHourlyFrom2027[id];
-  if (hourly === undefined) {
-    finding(
-      "Q18b",
-      `Storstädning "${extra.label}": ${DEEP_CLEANING_EXTRAS[id]} kr${extra.unit ? `/${extra.unit}` : ""}, y la Prislista 2027 no lo menciona. Se conserva a la espera de que el cliente confirme si sigue vendiéndose.`
-    );
-  } else {
-    finding(
-      "Q18b",
-      `Storstädning "${extra.label}": la Prislista 2027 lo cobra "Från ${hourly} kr/timme" y la calculadora sigue cobrando ${DEEP_CLEANING_EXTRAS[id]} kr fijos. Un precio por hora no se puede sumar en la calculadora, porque las horas no se conocen hasta estar en la vivienda.`
-    );
-  }
-}
+// Q18b deep-cleaning extras, tal como quedaron el 2026-12-14.
+finding(
+  "Q18b",
+  `Storstädning "${S.deepcleaning.extras.forrad.label}": ${DEEP_CLEANING_EXTRAS.forrad} kr/timme, antes ${S.deepcleaning.extras.forrad.previousPrice} kr fijos. Storstädning se cobra por superficie y no tiene estimación de horas, así que la calculadora no lo suma al total: lo ofrece, muestra la tarifa y dice que el importe llega con la oferta. Es la única decisión de criterio de esta ronda.`
+);
+finding(
+  "Q18b",
+  `Salen de la calculadora y pasan a cotizarse a petición: ${S.deepcleaning.quotedTillaggstjanster.items.join(", ")}. El visitante los pide en el campo "${S.deepcleaning.quotedTillaggstjanster.askedThrough}".`
+);
+finding(
+  "Q18b",
+  `Fönsterputs como tillval de storstädning: ${Object.entries(S.deepcleaning.windowCleaningTillval.rooms)
+    .map(([rooms, price]) => `${rooms} rum ${price} kr`)
+    .join(", ")}, frente a ${Object.entries(S.windowcleaning.rooms)
+    .map(([rooms, price]) => `${price} kr`)
+    .join(", ")} como servicio suelto. Son dos tablas distintas a propósito: el cliente ya compró la storstädning.`
+);
 
 // Q20b window add-ons
 finding(

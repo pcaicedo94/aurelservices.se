@@ -56,8 +56,8 @@ export const FAQ_ITEMS = [
     question: "Vad ingår i flyttstädning?",
     answer: [
       "Flyttstädningen omfattar hela bostaden och är anpassad för att klara besiktningen. Vi rengör bland annat golv, lister, dörrar och strömbrytare, skåp och lådor in- och utvändigt, ugn, spis, köksfläkt, kyl och frys, badrum och ventilationsgaller. Fönsterputs ingår, både invändigt och utvändigt, men inte för spröjsade fönster.",
-      "Kyl och frys ska vara tömda och avfrostade när vi kommer. Synliga fläckar på väggar och tak tar vi bort så långt det går utan att skada ytan, men kraftiga fläckar, missfärgningar, färg, fett och skador ingår inte.",
-      "Som tillägg kan du boka avfrostning av kyl och frys, rengöring av persienner, städning av förråd, garage och balkong samt fönsterputs av inglasad balkong.",
+      "Kyl och frys ska vara tömda och avfrostade av dig när vi kommer; tömning och avfrostning utför vi inte. Har det inte gjorts rengör vi bara de ytor vi kommer åt och kan inte garantera fullständig rengöring. Synliga fläckar på väggar och tak tar vi bort så långt det går utan att skada ytan, men kraftiga fläckar, missfärgningar, färg, fett och skador ingår inte.",
+      "Som tillägg kan du boka städning av biytor såsom förråd, garage och balkonger samt fönsterputsning av inglasade balkonger.",
     ],
     link: { href: "/tjanster/flyttstadning", label: "Läs mer och beräkna pris för flyttstädning" },
   },

@@ -39,6 +39,7 @@ import {
   CONTAINER_VISITS_PER_WEEK,
   deepCleaningBasePrice,
   DEEP_CLEANING_EXTRAS,
+  DEEP_CLEANING_WINDOW_PRICES,
   DEEP_CLEANING_TIERS,
   HOME_MONTHLY_RATE,
   HOME_ONETIME_RATES,
@@ -213,6 +214,9 @@ const fromPricing = new Set(
     HOME_MONTHLY_RATE,
     ...DEEP_CLEANING_TIERS.map((tier) => deepCleaningBasePrice(tier.maxSqm)),
     ...Object.values(DEEP_CLEANING_EXTRAS),
+    // Fönsterputs sold with a storstädning: a second, lower table than
+    // WINDOW_ROOM_PRICES (client, 2026-12-14).
+    ...Object.values(DEEP_CLEANING_WINDOW_PRICES),
     // minPrice too: since the 2027 list the bot names it next to the rate,
     // because the rate alone understates every home at the foot of a band.
     ...MOVE_CLEANING_TIERS.flatMap((tier) => [tier.price, tier.pricePerSqm, tier.minPrice]),
@@ -355,8 +359,13 @@ checkRates(
   S.deepcleaning.tiers.map((tier) => tier.price)
 );
 
+// Since 2026-12-14: the hourly rate of the one add-on left, and the cheapest
+// fönsterputs price, which is the only one the bot names.
 checkRates("storstädning (tillägg)", "tjanst.storstadning.fraga1", [
-  ...new Set(Object.values(S.deepcleaning.extras).map((extra) => extra.price)),
+  ...new Set([
+    ...Object.values(S.deepcleaning.extras).map((extra) => extra.price ?? extra.hourlyRate),
+    S.deepcleaning.windowCleaningTillval.rooms["1"],
+  ]),
 ]);
 
 // Each band is named by its rate AND its minimum: quoting 55 kr/kvm alone would
