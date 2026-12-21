@@ -267,6 +267,18 @@ a:hover .arrow {
   grid-row: 1 / 3;
   min-height: 380px;
 }
+/* Hero photo carousel: four service photos that cross-fade in place. The
+   slides are .tile > img, so they already sit absolute and cropped with the
+   frosted wash; only their opacity is new. The selector repeats .tile > img
+   so it outranks that rule's own `transition`, which would otherwise win and
+   make the photos swap instantly. */
+.tile > img.heroSlide {
+  opacity: 0;
+  transition: opacity 1600ms ease-in-out;
+}
+.tile > img.heroSlideOn {
+  opacity: 1;
+}
 .photoChip {
   position: absolute !important;
   left: 16px;
@@ -561,6 +573,7 @@ a:hover .arrow {
 
 @media (prefers-reduced-motion: reduce) {
   .tile > img,
+  .tile > img.heroSlide,
   .arrow,
   .btnPrimary {
     transition: none;
