@@ -218,11 +218,9 @@ export default defineSuite("calculators", async (test, ctx) => {
     note(priceLine(a.summary));
   });
 
-  test("/tjanster/storstadning väggtvätt negativo no da precio negativo", { bug: "QA-04" }, async ({ page, api, expect, note }) => {
-    const a = await attemptBooking(page, api, { route: "/tjanster/storstadning", fields: withFields(CALCULATORS.deep.valid(d), [["#vaggtvatt", "-20"]]) });
-    expectNoNegative(expect, a);
-    note(priceLine(a.summary));
-  });
+  // QA-04 (väggtvätt negativo) se retiró el 2026-12-14 con el propio tillval:
+  // storstädning ya no tiene ningún campo numérico de tillval que pueda ir en
+  // negativo. El único que queda, Balkong/Förråd, es una casilla.
 
   test("/tjanster/hemstadning vaciar m² o frecuencia no deja el precio anterior", { bug: "QA-05" }, async ({ page, expect }) => {
     await page.goto("/tjanster/hemstadning");

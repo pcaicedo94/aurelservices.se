@@ -17,6 +17,9 @@
 //   - Nöjd kund-garanti: deliberately carries no number of hours. The site
 //     still says 24 h in one place and 48 h in another, and FaqContent.js keeps
 //     an [ATT BEKRÄFTA] on it; a figure here would be a fourth version.
+//   - 100 % eldrivna servicebilar: the client wrote it himself on 2026-12-14.
+//     It is a claim about the whole fleet, so it has to stay true of every car
+//     the company drives, not most of them.
 
 /**
  * The three a customer is actually afraid of — who employs the cleaner, who
@@ -48,7 +51,10 @@ export const PILLARS = [
 export const EXTRAS = [
   "RUT-avdraget dras direkt på fakturan",
   "Kostnadsfri och ej bindande förfrågan",
+  // The client's own claim, written by him on 2026-12-14, and the reason this
+  // list is six lines: three and three fill the band evenly.
+  "100 % eldrivna servicebilar",
 ];
 
-/** All five, in order, for the short list beside the booking form. */
+/** All six, in order, for the short list beside the booking form. */
 export const ALWAYS_LABELS = [...PILLARS.map((p) => p.title), ...EXTRAS];

@@ -52,6 +52,17 @@
   RedirectMatch 301 ^/privacy-policy/?$          /integritetspolicy/
   RedirectMatch 301 ^/terms-condition/?$         /allmanna-villkor/
 
+  # --- Sitio anterior (Webnode, hasta 2026-12-21) ---------------------------
+  # Las dos únicas URLs del sitio viejo que no coinciden con una ruta nueva.
+  # Inventario completo en docs/plan/url-inventory.md: /om-oss/ y /kontakt/ ya
+  # existen con el mismo slug, y / se sirve directamente.
+  #
+  # "kopia-av-services" era el listado de servicios, que hoy vive en /tjanster/.
+  # "kopia-av-kontakt" era el formulario "Fri offert"; en el sitio nuevo no hay
+  # una página de presupuesto aparte, así que su destino natural es /kontakt/.
+  RedirectMatch 301 ^/kopia-av-services/?$       /tjanster/
+  RedirectMatch 301 ^/kopia-av-kontakt/?$        /kontakt/
+
 </IfModule>
 
 # --- Versión de PHP (Simply.com) -------------------------------------------
@@ -94,6 +105,24 @@
 # cualquier petición que ya termine en .php.
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # --- Un solo host canónico -------------------------------------------------
+  # config/seo.js declara https://aurelservice.se (sin www) como SITE_URL, y de
+  # ahí salen el sitemap y todas las etiquetas canonical. El sitio anterior
+  # redirigía al revés, de aurelservice.se a www, pero eso lo hacía la propia
+  # aplicación de Webnode (la respuesta traía PHPSESSID), no la plataforma: al
+  # apagarla manda este archivo. Sin esta regla el mismo contenido quedaría en
+  # dos hosts y Google lo trataría como duplicado.
+  #
+  # Solo casa "www.": ny.aurelservice.se se queda como está.
+  #
+  # /api/ queda fuera a propósito. Los formularios hacen POST a una ruta
+  # relativa, y un 301 sobre un POST hace que muchos navegadores lo reenvíen
+  # como GET y pierdan el cuerpo de la petición. Una förfrågan enviada desde
+  # www tiene que llegar, no convertirse en una página en blanco.
+  RewriteCond %{HTTP_HOST} ^www\.aurelservice\.se$ [NC]
+  RewriteCond %{REQUEST_URI} !^/api/
+  RewriteRule ^(.*)$ https://aurelservice.se/$1 [R=301,L]
 
   RewriteCond %{REQUEST_URI} !\.php$
   RewriteRule ^api/booking/?$           api/booking.php   [L,QSA]

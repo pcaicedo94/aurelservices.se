@@ -165,99 +165,55 @@
         "note": "Q104 settled it: up to 20 %, never a flat 20 %, and in extreme cases judged separately and possibly above 20 %. The customer is always told on site and has to approve before any extra work; without approval only the original order is carried out, or the job is stopped by agreement, and the end result is not guaranteed. No calculator applies it; it stays a text notice."
       },
       "extras": {
-        "kylFrys": {
-          "label": "Kyl/Frys invändigt (ej avfrostning)",
-          "type": "fixed",
-          "price": 360,
-          "priceIsFrom": true,
-          "source": "prislista p. 1: \"Från 360 kr\"",
-          "pendingConfirmation": false,
-          "question": "Q18b",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
-          "inPrislista2027": false,
-          "note": "Not mentioned in the 2027 list. Kept rather than deleted, and the client confirmed on 2026-11-25 that it is still sold: of the 2026 list only 3 of 7 pages ever reached us, so silence in one sheet was never evidence of withdrawal."
-        },
-        "kylFrysDefrost": {
-          "label": "Kyl/Frys med avfrostning",
-          "type": "fixed",
-          "price": 500,
-          "priceIsFrom": true,
-          "source": "prislista p. 1: \"Från 500 kr\"",
-          "pendingConfirmation": false,
-          "question": "Q18b",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
-          "inPrislista2027": false,
-          "note": "Not mentioned in the 2027 list. Kept rather than deleted, and the client confirmed on 2026-11-25 that it is still sold: of the 2026 list only 3 of 7 pages ever reached us, so silence in one sheet was never evidence of withdrawal."
-        },
-        "diskmaskin": {
-          "label": "Diskmaskin invändigt",
-          "type": "fixed",
-          "price": 250,
-          "priceIsFrom": false,
-          "source": "calculator (pages/tjanster/storstadning.js)",
-          "pendingConfirmation": false,
-          "question": "Q18b",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
-          "inPrislista2027": false,
-          "note": "Not mentioned in the 2027 list. Kept rather than deleted, and the client confirmed on 2026-11-25 that it is still sold: of the 2026 list only 3 of 7 pages ever reached us, so silence in one sheet was never evidence of withdrawal."
-        },
-        "kapGarderob": {
-          "label": "Skåp och garderober invändigt",
-          "type": "fixed",
-          "price": 360,
-          "priceIsFrom": true,
-          "source": "prislista p. 1: \"Från 360 kr\"",
-          "pendingConfirmation": false,
-          "question": "Q18b",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
-          "inPrislista2027": true,
-          "prislista2027HourlyFrom": 200,
-          "note": "The 2027 list prints this one as \"Från 200 kr/timme\". The client confirmed on 2026-11-25 that the add-ons stay as they are, so the site keeps the fixed price of 360 kr and the hourly figure is kept here only as what the list says. An hourly from-price cannot be added to a calculator total anyway: the hours are not known until someone is in the home."
-        },
         "forrad": {
           "label": "Balkong/Förråd",
-          "type": "fixed",
-          "price": 300,
-          "priceIsFrom": true,
-          "source": "prislista p. 1: \"Från 300 kr\"",
+          "type": "perHour",
+          "hourlyRate": 250,
+          "addedToCalculatorTotal": false,
+          "source": "Ultimos detalles web.docx",
           "pendingConfirmation": false,
-          "question": "Q18b",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
-          "inPrislista2027": true,
-          "prislista2027HourlyFrom": 170,
-          "note": "The 2027 list prints this one as \"Från 170 kr/timme\". The client confirmed on 2026-11-25 that the add-ons stay as they are, so the site keeps the fixed price of 300 kr and the hourly figure is kept here only as what the list says. An hourly from-price cannot be added to a calculator total anyway: the hours are not known until someone is in the home."
-        },
-        "tvattmaskin": {
-          "label": "Tvättmaskin/torktumlare invändigt",
-          "type": "fixed",
-          "price": 390,
-          "priceIsFrom": false,
-          "source": "calculator (pages/tjanster/storstadning.js)",
-          "pendingConfirmation": false,
-          "question": "Q18b",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
-          "inPrislista2027": false,
-          "note": "Not mentioned in the 2027 list. Kept rather than deleted, and the client confirmed on 2026-11-25 that it is still sold: of the 2026 list only 3 of 7 pages ever reached us, so silence in one sheet was never evidence of withdrawal."
-        },
-        "vaggtvatt": {
-          "label": "Väggtvätt",
-          "type": "perUnit",
-          "unit": "vägg",
-          "price": 250,
-          "source": "calculator (pages/tjanster/storstadning.js)",
-          "pendingConfirmation": false,
-          "question": "Q18b",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
-          "inPrislista2027": false,
-          "note": "Not mentioned in the 2027 list. Kept rather than deleted, and the client confirmed on 2026-11-25 that it is still sold: of the 2026 list only 3 of 7 pages ever reached us, so silence in one sheet was never evidence of withdrawal."
+          "confirmedByClient": "2026-12-14",
+          "clientAnswer": "Dejar esta: Balkong/Förråd - 250 kr/timmen efter Rut-avdrag",
+          "previousPrice": 300,
+          "note": "A fixed 300 kr until 2026-12-14, now hourly. Storstädning is priced by area and has no timeEstimate, so the hours are not known until someone is in the home and this add-on cannot be added to the calculator total: the page offers it, shows the hourly rate and says the amount follows in the offer. Supersedes the client’s own answer of 2026-11-25 (\"Tilläggen är fortfarande giltiga och behålls som de är\"), which is why any add-on whose provenance cites that answer had to be re-read against this document."
         }
+      },
+      "windowCleaningTillval": {
+        "label": "Fönsterputsning",
+        "type": "roomsTiers",
+        "rooms": {
+          "1": 690,
+          "2": 790,
+          "3": 890,
+          "4": 990
+        },
+        "quote": {
+          "fromRooms": 5,
+          "aboveSqm": 120
+        },
+        "source": "Ultimos detalles web.docx",
+        "pendingConfirmation": false,
+        "confirmedByClient": "2026-12-14",
+        "clientAnswer": "Como el cliente ya adquirió el storstädning, no le cobraríamos full precio ya que compro ese servicio. Los precios son efter RUT-avdrag.",
+        "standalonePrices": {
+          "1": 920,
+          "2": 1040,
+          "3": 1150,
+          "4": 1290
+        },
+        "note": "A second, lower set of prices that exists only as an add-on to a storstädning. The standalone fönsterputs prices in services.windowcleaning.rooms (920/1040/1150/1290) are unchanged. Same quote rule as the standalone service: 5 rum och kök or over 120 m² is quoted."
+      },
+      "quotedTillaggstjanster": {
+        "items": [
+          "Invändig rengöring av kyl och frys",
+          "Invändig rengöring av diskmaskin",
+          "Invändig rengöring av skåp och garderober"
+        ],
+        "askedThrough": "Är det något mer du behöver hjälp med?",
+        "source": "Ultimos detalles web.docx",
+        "pendingConfirmation": false,
+        "confirmedByClient": "2026-12-14",
+        "note": "Dropped from the calculator on 2026-12-14 and sold as quoted add-ons instead. The visitor asks for them in the free-text field of the booking form; Aurel prices them with the offer."
       }
     },
     "movecleaning": {
@@ -334,53 +290,31 @@
         "note": "Q104 settled the shape: a ceiling, never a flat rate, always approved by the customer on site before any extra work. The 2027 list raised the figure for flyttstädning from 20 % to 25 % while leaving storstädning at 20 %, so the two services no longer share one number and lib/pricing.js exposes them separately."
       },
       "extras": {
-        "kylFrysDefrost": {
-          "label": "Kyl/Frys med avfrostning",
-          "type": "fixed",
-          "price": 400,
-          "source": "calculator (pages/tjanster/flyttstadning.js)",
-          "pendingConfirmation": false,
-          "question": "Q17b",
-          "note": "Not mentioned in the 2027 list either. Carried by the same answer as the storstädning add-ons (Q18b, 2026-11-25), which was about those specifically: this one is an inference from it, not a separate confirmation. Say so if it is ever questioned.",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
-          "inPrislista2027": false
-        },
-        "persienner": {
-          "label": "Rengöring av persienner",
-          "type": "fixed",
-          "price": 360,
-          "source": "calculator (pages/tjanster/flyttstadning.js)",
-          "pendingConfirmation": false,
-          "question": "Q17b",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
-          "inPrislista2027": false,
-          "note": "Not mentioned in the 2027 list either. Carried by the same answer as the storstädning add-ons (Q18b, 2026-11-25), which was about those specifically: this one is an inference from it, not a separate confirmation. Say so if it is ever questioned."
-        },
         "biytor": {
           "label": "Städning av biytor såsom förråd, garage och balkonger",
           "type": "perEstimatedHour",
-          "hourlyRate": 360,
-          "source": "calculator (pages/tjanster/flyttstadning.js)",
+          "hourlyRate": 250,
+          "source": "Ultimos detalles web.docx",
           "pendingConfirmation": false,
           "question": "Q17b",
-          "note": "Not mentioned in the 2027 list either. Carried by the same answer as the storstädning add-ons (Q18b, 2026-11-25), which was about those specifically: this one is an inference from it, not a separate confirmation. Say so if it is ever questioned.",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
-          "inPrislista2027": false
+          "note": "360 kr/timme until 2026-12-14. Supersedes the client’s own answer of 2026-11-25 (\"Tilläggen är fortfarande giltiga och behålls som de är\"), which is why any add-on whose provenance cites that answer had to be re-read against this document.",
+          "confirmedByClient": "2026-12-14",
+          "clientAnswer": "Modificia porfi el precio de Städning av biytor såsom förråd, garage och balkonger a 250 kr/timmen efter RUT-avdrag.",
+          "inPrislista2027": false,
+          "previousPrice": 360
         },
         "inglasadBalkong": {
           "label": "Fönsterputsning av inglasade balkonger",
           "type": "fixed",
-          "price": 650,
-          "source": "calculator (pages/tjanster/flyttstadning.js)",
+          "price": 550,
+          "source": "Ultimos detalles web.docx",
           "pendingConfirmation": false,
           "question": "Q17b",
-          "confirmedByClient": "2026-11-25",
-          "clientAnswer": "Tilläggen är fortfarande giltiga och behålls som de är.",
+          "confirmedByClient": "2026-12-14",
+          "clientAnswer": "Tambien el de Fönsterputsning av inglasade balkonger a 550 kr efter RUT-avdrag.",
           "inPrislista2027": false,
-          "note": "Not mentioned in the 2027 list either. Carried by the same answer as the storstädning add-ons (Q18b, 2026-11-25), which was about those specifically: this one is an inference from it, not a separate confirmation. Say so if it is ever questioned."
+          "note": "650 kr until 2026-12-14. Supersedes the client’s own answer of 2026-11-25 (\"Tilläggen är fortfarande giltiga och behålls som de är\"), which is why any add-on whose provenance cites that answer had to be re-read against this document.",
+          "previousPrice": 650
         }
       },
       "quoteAboveSqmNote": "New in 2027 and a real change of policy: homes over 150 m² are quoted, not priced online. The 2026 list priced them at 42 kr/m² with no upper limit.",

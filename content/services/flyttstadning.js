@@ -9,7 +9,6 @@ import {
   CANCELLATION_NOTICE_HOURS,
 } from "../../lib/pricing";
 
-const DEFROST = `${MOVE_CLEANING_EXTRAS.kylFrysDefrost} kr`;
 
 export const flyttIncluded = {
   title: "Vad ingår i vår flyttstädning?",
@@ -49,7 +48,7 @@ export const flyttIncluded = {
         "Rengöring och polering av diskho, blandare, sil och diskpropp.",
       ],
       notes: [
-        `*Observera: Kyl och frys ska vara tömda och avfrostade inför städningen. Om avfrostning behövs erbjuder vi detta som en tilläggstjänst för ${DEFROST}, efter kundens godkännande. Om tjänsten inte önskas rengör vi så långt det är möjligt, men kan inte garantera fullständig rengöring där frost eller is hindrar arbetet.`,
+        "*Observera: Kyl och frys ska vara tömda och avfrostade av kunden innan städningen påbörjas. Tömning och avfrostning utförs inte av oss. Om detta inte har gjorts rengör vi endast de ytor som är åtkomliga och kan inte garantera fullständig rengöring.",
       ],
     },
     {
@@ -95,7 +94,8 @@ export const flyttIncluded = {
       afterTitle: "Bra att veta:",
       afterItems: [
         "Vi utför fönsterputs på höjder upp till 3,5 meter. Om stege eller särskild utrustning behövs kan en extra kostnad tillkomma.",
-        "Rengöring av persienner och utvändiga fönsterbleck ingår inte.",
+        "Av säkerhetsskäl och för att undvika skador på persienner och deras mekanismer utför vi inte rengöring av persienner.",
+        "Rengöring av utvändiga fönsterbleck ingår inte i tjänsten.",
         "Vi putsar inte skadade fönster eller fönster som inte kan öppnas på ett säkert sätt. Informera oss gärna i förväg om sådana förhållanden.",
         "Fönster som kräver arbete från yttertaket omfattas inte av tjänsten.",
       ],
@@ -113,8 +113,6 @@ export const flyttIncluded = {
       title: "Tilläggstjänster",
       intro: "Det här kan du lägga till i kalkylatorn nedan. Priserna är inklusive moms och efter RUT-avdrag.",
       items: [
-        `Kyl och frys med avfrostning – ${MOVE_CLEANING_EXTRAS.kylFrysDefrost} kr`,
-        `Rengöring av persienner – ${MOVE_CLEANING_EXTRAS.persienner} kr`,
         `Städning av biytor såsom förråd, garage och balkonger – ${MOVE_CLEANING_EXTRAS.biytor} kr/timme`,
         `Fönsterputsning av inglasade balkonger – ${MOVE_CLEANING_EXTRAS.inglasadBalkong} kr`,
       ],
@@ -139,7 +137,7 @@ export const flyttPrepare = {
       title: "Töm och frosta av kyl och frys",
       paras: [
         "Kyl och frys ska vara tömda, avstängda och avfrostade innan städningen påbörjas. Vi rekommenderar att detta görs minst ett dygn i förväg.",
-        `Om frysen inte är avfrostad när vi kommer erbjuder vi avfrostning som en tilläggstjänst för ${DEFROST} inkl. moms och efter RUT-avdrag. Vår personal informerar dig om detta på plats och tjänsten utförs endast efter ditt godkännande.`,
+        "Om frysen inte är avfrostad när vi kommer rengör vi den så gott det går utifrån rådande förutsättningar. Vi kan dock inte garantera ett fullständigt rengöringsresultat om is eller frost hindrar arbetet.",
         "Om du väljer att avstå från tilläggstjänsten rengör vi frysen så gott det går utifrån förutsättningarna. Vi kan dock inte garantera ett fullständigt rengöringsresultat om is eller frost hindrar arbetet.",
       ],
     },

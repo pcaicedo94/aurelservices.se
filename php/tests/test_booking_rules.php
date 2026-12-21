@@ -224,6 +224,26 @@ Check::same('known fields keep their Swedish label and order, plus the minimum n
     ['nyttFalt', 'okänt värde'],
 ]);
 
+// The free text the client asked for on 2026-12-14. It is a known field, so it
+// carries a Swedish label and sits last, after the calculated rows and before
+// the terms, rather than falling through as an unknown key.
+$withHelp = BookingRules::collectDetails([
+    'cleaningType' => 'Storstädning',
+    'area' => 60,
+    'extraHelp' => 'Jag vill även ha kylen rengjord invändigt.',
+    'termsAccepted' => true,
+]);
+Check::same('the free-text field is labelled and comes last', $withHelp, [
+    ['Yta', '60 m²'],
+    ['Behöver även hjälp med', 'Jag vill även ha kylen rengjord invändigt.'],
+    ['Bokningsvillkor', 'Godkända'],
+]);
+Check::same(
+    'an empty free-text field adds no row',
+    BookingRules::collectDetails(['area' => 60, 'extraHelp' => '']),
+    [['Yta', '60 m²']]
+);
+
 $record = BookingRules::detailsRecord(['area' => 82, 'extras' => ['Ugn'], 'company_website' => '', 'estimatedHours' => 1]);
 Check::is('the JSON record keeps numbers as numbers', $record['area'], 82);
 Check::is('and records what was actually reserved', $record['bookedHours'], 2.0);

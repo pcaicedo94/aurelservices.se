@@ -39,8 +39,6 @@ const MoveCleaning = () => {
   const date = useBookingDate();
 
   // Extra services checkboxes
-  const [hasKylFrysDefrost, setHasKylFrysDefrost] = useState(false);
-  const [hasPersienner, setHasPersienner] = useState(false);
   const [hasBalkonger, setHasBalkonger] = useState(false);
   const [hasBalkongerGlas, setHasBalkongerGlas] = useState(false);
 
@@ -60,18 +58,6 @@ const MoveCleaning = () => {
   const basePrice = area.status === "ok" ? roundKronor(moveCleaningBasePrice(area.value)) : null;
 
   const extras = [
-    {
-      selected: hasKylFrysDefrost,
-      label: "Kyl/Frys med avfrostning",
-      short: "Kyl/Frys",
-      price: MOVE_CLEANING_EXTRAS.kylFrysDefrost,
-    },
-    {
-      selected: hasPersienner,
-      label: "Persienner (kan bokas som tillägg)",
-      short: "Persienner",
-      price: MOVE_CLEANING_EXTRAS.persienner,
-    },
     {
       selected: hasBalkonger,
       label: "Städning av biytor såsom förråd, garage och balkonger",
@@ -112,8 +98,6 @@ const MoveCleaning = () => {
   const clearCalculator = () => {
     setSize("");
     date.setDateTime("");
-    setHasKylFrysDefrost(false);
-    setHasPersienner(false);
     setHasBalkonger(false);
     setHasBalkongerGlas(false);
   };
@@ -208,30 +192,6 @@ const MoveCleaning = () => {
                   <input
                     type="checkbox"
                     className="form-check-input"
-                    id="kylfrysdefrost"
-                    checked={hasKylFrysDefrost}
-                    onChange={(e) => setHasKylFrysDefrost(e.target.checked)}
-                  />
-                  <label className="form-check-label" htmlFor="kylfrysdefrost">
-                    {`Kyl/Frys med avfrostning - ${MOVE_CLEANING_EXTRAS.kylFrysDefrost} kr`} <RutTag />
-                  </label>
-                </div>
-                <div className="form-check">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    id="persienner"
-                    checked={hasPersienner}
-                    onChange={(e) => setHasPersienner(e.target.checked)}
-                  />
-                  <label className="form-check-label" htmlFor="persienner">
-                    {`Persienner (kan bokas som tillägg) - ${MOVE_CLEANING_EXTRAS.persienner} kr`} <RutTag />
-                  </label>
-                </div>
-                <div className="form-check">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
                     id="balkonger"
                     checked={hasBalkonger}
                     onChange={(e) => setHasBalkonger(e.target.checked)}
@@ -279,7 +239,17 @@ const MoveCleaning = () => {
                 <strong>Önskat datum och tid:</strong> {describeDate(date)}
               </li>
               <li>
-                <strong>Beräknad tid:</strong> {cleaningTime === null ? NO_PRICE : formatHours(cleaningTime)}
+                <strong>Beräknad tid:</strong>{" "}
+                {cleaningTime === null ? (
+                  NO_PRICE
+                ) : (
+                  <>
+                    {formatHours(cleaningTime)}{" "}
+                    {/* Client, 2026-12-14: the estimate is for a normally soiled home, so
+                        say so where the figure is read instead of leaving it implied. */}
+                    <span className="text-muted">(normalt nedsmutsad bostad)</span>
+                  </>
+                )}
               </li>
               <li>
                 <strong>Baspris:</strong> {needsQuote ? "Offereras" : <RutPrice amount={basePrice} />}
