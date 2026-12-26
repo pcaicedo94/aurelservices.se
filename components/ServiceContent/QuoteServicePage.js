@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Navbar from "../Layouts/Navbar";
 import PageBanner from "../Common/PageBanner";
 import QuoteModal from "../Common/QuoteModal";
+import useQuoteHash from "../Common/useQuoteHash";
 import Footer from "../Layouts/Footer";
 import Seo from "../Common/Seo";
 import { QUOTE_FIELDS } from "../../config/quoteFields";
@@ -30,6 +31,7 @@ const QuoteServicePage = ({
   children,
 }) => {
   const [showQuote, setShowQuote] = useState(false);
+  useQuoteHash(setShowQuote);
   const openQuote = () => setShowQuote(true);
   const { intro, aside, sections, included, includedFirst, goodToKnow, steps, cta } = content;
 

@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import Navbar from "../../components/Layouts/Navbar";
 import PageBanner from "../../components/Common/PageBanner";
 import QuoteModal from "../../components/Common/QuoteModal";
+import useQuoteHash from "../../components/Common/useQuoteHash";
 import { RutPrice, RutTag } from "../../components/Common/RutTag";
 import Footer from "../../components/Layouts/Footer";
 import BookingSummary from "../../components/Booking/BookingSummary";
@@ -55,6 +56,7 @@ const DeepCleaning = () => {
   const [size, setSize] = useState("");
   const [contactPreference, setContactPreference] = useState("");
   const [showQuote, setShowQuote] = useState(false);
+  useQuoteHash(setShowQuote);
   const date = useBookingDate();
 
   // Add-ons. Since 2026-12-14 only two are left: Balkong/Förråd, charged per
