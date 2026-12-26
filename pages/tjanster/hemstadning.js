@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import Navbar from "../../components/Layouts/Navbar";
 import PageBanner from "../../components/Common/PageBanner";
 import QuoteModal from "../../components/Common/QuoteModal";
+import useQuoteHash from "../../components/Common/useQuoteHash";
 import { RutPrice, RutTag, RUT_LABEL } from "../../components/Common/RutTag";
 import Footer from "../../components/Layouts/Footer";
 import BookingSummary from "../../components/Booking/BookingSummary";
@@ -62,6 +63,7 @@ const HomeCleaning = () => {
   const [interest, setInterest] = useState("");
   const [housingType, setHousingType] = useState("");
   const [showQuote, setShowQuote] = useState(false);
+  useQuoteHash(setShowQuote);
   const date = useBookingDate();
 
   // Booking steps (contact form, confirmation) shared by all booking pages

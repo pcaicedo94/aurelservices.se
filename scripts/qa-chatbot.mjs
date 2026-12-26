@@ -162,6 +162,29 @@ for (const service of CHAT_SERVICES) {
   const missingPage = branch.filter((node) => !hrefs(node).includes(service.page)).map((n) => n.id);
   ok(`${service.id}: todo nodo enlaza a ${service.page}`, missingPage.length === 0, missingPage.join(", "));
   ok(`${service.id}: responde qué incluye y qué cuesta`, Boolean(byId[`${base}.ingar`] && byId[`${base}.pris`]));
+
+  // "Begär offert" dentro de un servicio abre el formulario de ESE servicio.
+  // Hasta el 2026-12-26 los 16 iban a /kontakt, un formulario que no pregunta
+  // nada del servicio que el visitante acababa de leer.
+  const quote = byId[`${base}.offert`];
+  ok(`${service.id}: tiene nodo de oferta propio`, Boolean(quote));
+  if (quote) {
+    ok(
+      `${service.id}: la oferta enlaza a su propio formulario`,
+      hrefs(quote).includes(`${service.page}#begar-offert`),
+      hrefs(quote).join(", ")
+    );
+    ok(
+      `${service.id}: la oferta no manda a /kontakt`,
+      !hrefs(quote).includes("/kontakt"),
+      hrefs(quote).join(", ")
+    );
+  }
+  const quoteExits = branch
+    .filter((node) => node.id !== `${base}.offert`)
+    .filter((node) => !node.options.some((option) => option.next === `${base}.offert`))
+    .map((node) => node.id);
+  ok(`${service.id}: todo nodo ofrece su propia oferta`, quoteExits.length === 0, quoteExits.join(", "));
   if (service.calculator) {
     const anchor = `${service.page}#berakna-pris`;
     const missingCalc = branch.filter((node) => !hrefs(node).includes(anchor)).map((n) => n.id);

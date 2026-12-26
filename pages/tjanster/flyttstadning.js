@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import Navbar from "../../components/Layouts/Navbar";
 import PageBanner from "../../components/Common/PageBanner";
 import QuoteModal from "../../components/Common/QuoteModal";
+import useQuoteHash from "../../components/Common/useQuoteHash";
 import { RutPrice, RutTag } from "../../components/Common/RutTag";
 import Footer from "../../components/Layouts/Footer";
 import BookingSummary from "../../components/Booking/BookingSummary";
@@ -36,6 +37,7 @@ import {
 const MoveCleaning = () => {
   const [size, setSize] = useState("");
   const [showQuote, setShowQuote] = useState(false);
+  useQuoteHash(setShowQuote);
   const date = useBookingDate();
 
   // Extra services checkboxes

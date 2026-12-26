@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Navbar from "../../components/Layouts/Navbar";
 import PageBanner from "../../components/Common/PageBanner";
 import QuoteModal from "../../components/Common/QuoteModal";
+import useQuoteHash from "../../components/Common/useQuoteHash";
 import { QUOTE_FIELDS } from "../../config/quoteFields";
 import Footer from "../../components/Layouts/Footer";
 import Link from "next/link";
@@ -16,6 +17,7 @@ import Seo from "../../components/Common/Seo";
 // applies and Aurel still handles it on the invoice.
 const Construction = () => {
   const [showQuote, setShowQuote] = useState(false);
+  useQuoteHash(setShowQuote);
 
   return (
     <>
