@@ -85,6 +85,14 @@
   AddType application/x-httpd-php83 .php
 </IfModule>
 
+# --- Texto plano en UTF-8 ----------------------------------------------------
+# llms.txt y robots.txt llevan å, ä y ö. Apache sirve .txt como text/plain sin
+# charset, y un lector que no lo adivine muestra "StÃ¤d". Los .html declaran
+# su charset dentro y el sitemap.xml en su cabecera XML; los .txt no pueden.
+<IfModule mod_mime.c>
+  AddCharset UTF-8 .txt
+</IfModule>
+
 # --- API en PHP (Simply.com) -----------------------------------------------
 # En producción no hay Node, así que pages/api/booking.js y pages/api/contact.js
 # dejan de existir y los sustituyen php/api/booking.php y php/api/contact.php.

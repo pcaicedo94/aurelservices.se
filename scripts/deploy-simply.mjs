@@ -5,6 +5,7 @@
 // plain HTML. This script is the whole procedure in one place:
 //
 //   1. node scripts/build-sitemap.mjs        (public/sitemap.xml, before the build)
+//      node scripts/build-llms.mjs           (public/llms.txt, same reason)
 //   2. next build with NEXT_PUBLIC_STATIC_EXPORT=1  -> out/
 //   3. node scripts/check-export.mjs          (26 pages, .htaccess, robots.txt,
 //                                              sitemap.xml, titles, canonicals,
@@ -116,6 +117,8 @@ function build() {
   console.log("\n== 1/3 sitemap ==");
   let res = run(process.execPath, [path.join("scripts", "build-sitemap.mjs")], env);
   if (!res.ok) die(2, `No se pudo generar el sitemap: ${res.reason}`);
+  res = run(process.execPath, [path.join("scripts", "build-llms.mjs")], env);
+  if (!res.ok) die(2, `No se pudo generar llms.txt: ${res.reason}`);
 
   console.log("\n== 2/3 next build (export estático) ==");
   // Call the Next CLI through node instead of npx: no shell, no .cmd wrapper,
