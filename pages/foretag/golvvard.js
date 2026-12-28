@@ -6,7 +6,7 @@ const FloorCare = () => (
   <QuoteServicePage
     route="/foretag/golvvard"
     pageTitle="Golvvård"
-    banner="/images/banners/golvvard.webp"
+    banner="/images/banners/golvvard-2612.webp"
     service="Golvvård"
     content={content}
   />

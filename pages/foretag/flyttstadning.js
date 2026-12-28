@@ -16,7 +16,7 @@ const MoveCleaningBusiness = () => {
       <Seo route="/foretag/flyttstadning" />
 
       <Navbar />
-      <PageBanner pageTitle="Flyttstädning för företag" bgImage="/images/banners/flyttstadning-foretag.webp" />
+      <PageBanner pageTitle="Flyttstädning för företag" bgImage="/images/banners/flyttstadning-foretag-2612.webp" />
 
       <div className="container ptb-50">
         <div className="row">

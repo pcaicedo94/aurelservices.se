@@ -66,7 +66,7 @@ const BusinessServices = () => {
         breadcrumbTextOne="Start"
         breadcrumbTextTwo="Företag och BRF"
         breadcrumbUrl="/"
-        bgImage="/images/banners/kontorsstadning.webp"
+        bgImage="/images/banners/kontorsstadning-2612.webp"
         bgPosition="center 70%"
       />
 

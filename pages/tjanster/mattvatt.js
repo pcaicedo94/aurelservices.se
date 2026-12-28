@@ -6,7 +6,7 @@ const CarpetWashing = () => (
   <QuoteServicePage
     route="/tjanster/mattvatt"
     pageTitle="Mattvätt"
-    banner="/images/banners/mattvatt.webp"
+    banner="/images/banners/mattvatt-2612.webp"
     service="Mattvätt"
     content={content}
   />

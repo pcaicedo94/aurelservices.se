@@ -20,10 +20,10 @@ import s from "../styles/home.module.css";
 // Most of them are portrait shots, so `position` picks the part of the photo
 // that stays in the frame; the values match each service page's own banner.
 const HERO_PHOTOS = [
-  { src: "/images/banners/hemstadning.webp", position: "center 78%" },
-  { src: "/images/banners/bodstadning.webp", position: "center 38%" },
-  { src: "/images/banners/golvvard.webp" },
-  { src: "/images/banners/trappstadning.webp", position: "center 78%" },
+  { src: "/images/banners/hemstadning-2612.webp", position: "center 78%" },
+  { src: "/images/banners/bodstadning-2612.webp", position: "center 38%" },
+  { src: "/images/banners/golvvard-2612.webp" },
+  { src: "/images/banners/trappstadning-2612.webp", position: "center 78%" },
 ];
 
 const CALCULATORS = [
@@ -41,7 +41,7 @@ const SERVICES = [
     title: "Hemstädning",
     text: "Regelbunden städning – kom hem till ett fräscht hem.",
     href: "/tjanster/hemstadning",
-    img: "/images/banners/hemstadning.webp",
+    img: "/images/banners/hemstadning-2612.webp",
     position: "center 78%",
     size: "feature",
   },
@@ -51,7 +51,7 @@ const SERVICES = [
     title: "Flyttstädning",
     text: "Grundligt i gamla eller nya bostaden.",
     href: "/tjanster/flyttstadning",
-    img: "/images/banners/flyttstadning.webp",
+    img: "/images/banners/flyttstadning-2612.webp",
     size: "tall",
   },
   {
@@ -60,7 +60,7 @@ const SERVICES = [
     title: "Storstädning",
     text: "En riktig nystart, uppifrån och ner.",
     href: "/tjanster/storstadning",
-    img: "/images/banners/storstadning.webp",
+    img: "/images/banners/storstadning-2612.webp",
     position: "center 62%",
   },
   {
@@ -69,7 +69,7 @@ const SERVICES = [
     title: "Fönsterputs",
     text: "Rena rutor utan ränder.",
     href: "/tjanster/fonsterputs",
-    img: "/images/banners/fonsterputs.webp",
+    img: "/images/banners/fonsterputs-2612.webp",
     position: "center 65%",
   },
   {
@@ -78,7 +78,7 @@ const SERVICES = [
     title: "Kontorsstädning",
     text: "En ren arbetsplats som teamet trivs på.",
     href: "/foretag/kontorsstadning",
-    img: "/images/banners/kontorsstadning.webp",
+    img: "/images/banners/kontorsstadning-2612.webp",
     position: "center 70%",
     size: "wide",
   },
@@ -88,7 +88,7 @@ const SERVICES = [
     title: "Bygg- och bodstädning",
     text: "Grovstäd, etablering och slutstäd.",
     href: "/foretag/bodstadning",
-    img: "/images/banners/bodstadning.webp",
+    img: "/images/banners/bodstadning-2612.webp",
     position: "center 38%",
     size: "wide",
   },
