@@ -12,14 +12,15 @@
 //      look for it (<route>/index.html, plus 404.html at the root), and no page
 //      is missing or unexpected;
 //   2. the files Apache and the crawlers need are at the root of the export:
-//      .htaccess, robots.txt, sitemap.xml, favicon.ico;
+//      .htaccess, robots.txt, sitemap.xml, llms.txt, favicon.ico;
 //   3. every page carries a non-empty <title> matching config/seo.js and a
 //      <link rel="canonical"> pointing at its own absolute URL in the exact
 //      trailing-slash form the export uses;
 //   4. no internal href/src points at something the export does not contain
 //      (links to the old English routes are reported as warnings, because
 //      public/.htaccess answers those with a 301);
-//   5. every <loc> in sitemap.xml corresponds to an exported page;
+//   5. every <loc> in sitemap.xml corresponds to an exported page, and so does
+//      every link in llms.txt;
 //   6. out/ contains no api/ directory — the export drops pages/api/*, so the
 //      booking and contact endpoints must be served by the host (PHP on Simply).
 //
@@ -144,7 +145,7 @@ say(`Páginas HTML: ${found.length} encontradas, ${expected.size} esperadas (${r
 
 /* ------------------------ 2. files Apache needs --------------------------- */
 
-for (const name of [".htaccess", "robots.txt", "sitemap.xml", "favicon.ico"]) {
+for (const name of [".htaccess", "robots.txt", "sitemap.xml", "llms.txt", "favicon.ico"]) {
   const full = path.join(outDir, name);
   if (!fs.existsSync(full)) {
     fail(
@@ -318,6 +319,33 @@ if (fs.existsSync(sitemapFile)) {
     fail(`sitemap.xml tiene ${locs.length} URLs y config/seo.js describe ${expectedLocs} indexables`);
   }
   say(`sitemap.xml: ${locs.length} URLs, todas resueltas en el export.`);
+}
+
+/* ----------------------------- 5b. llms.txt ------------------------------ */
+
+// Same rules as the sitemap: every link is on the production domain, in the
+// export's trailing-slash form, and resolves to a page the export contains.
+const llmsFile = path.join(outDir, "llms.txt");
+if (fs.existsSync(llmsFile)) {
+  const md = fs.readFileSync(llmsFile, "utf8");
+  const links = [...md.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
+  if (!links.length) fail("llms.txt no tiene ningún enlace");
+  for (const link of links) {
+    if (!link.startsWith(seo.SITE_URL)) {
+      fail(`llms.txt: ${link} no está en ${seo.SITE_URL}`);
+      continue;
+    }
+    const urlPath = link.slice(seo.SITE_URL.length) || "/";
+    if (!resolves(urlPath)) fail(`llms.txt apunta a ${link}, que el export no contiene`);
+    const wantedSlash = trailingSlash ? urlPath === "/" || urlPath.endsWith("/") : !urlPath.endsWith("/");
+    if (!wantedSlash) {
+      fail(
+        `llms.txt: ${link} no usa la forma con trailingSlash=${trailingSlash}; ` +
+          "regenera public/llms.txt con la misma variable de entorno que el build."
+      );
+    }
+  }
+  say(`llms.txt: ${links.length} enlaces, todos resueltos en el export.`);
 }
 
 /* ------------------------------- summary --------------------------------- */

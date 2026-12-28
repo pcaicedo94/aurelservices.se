@@ -8,6 +8,7 @@ import QuoteModal from "../components/Common/QuoteModal";
 import AlltidHosAurel from "../components/Common/AlltidHosAurel";
 import HeroCarousel from "../components/Common/HeroCarousel";
 import { QUOTE_FIELDS } from "../config/quoteFields";
+import { CLIENT_COMPANIES, STATS, YEARS_IN_BUSINESS } from "../content/nyckeltal";
 import s from "../styles/home.module.css";
 
 // Home page in the glass + bento design. The shared look (ground, navbar,
@@ -94,17 +95,6 @@ const SERVICES = [
   },
 ];
 
-const STATS = [
-  { value: "250+", label: "nöjda kunder" },
-  { value: "400+", label: "städade hem" },
-];
-
-const PARTNERS = [
-  { name: "Recab", src: "/images/partner/recab.jpeg" },
-  { name: "Swerock", src: "/images/partner/swerock.jpeg" },
-  { name: "Lambertsson", src: "/images/partner/lambertsson.jpeg" },
-];
-
 const Arrow = () => (
   <svg className={s.arrow} viewBox="0 0 20 20" aria-hidden="true">
     <path d="M5 10h10M11 6l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -156,7 +146,7 @@ const Index = () => {
           </div>
 
           <div className={`${s.glass} ${s.statTile}`}>
-            <span className={s.statValue}>18 år</span>
+            <span className={s.statValue}>{YEARS_IN_BUSINESS} år</span>
             <span className={s.statLabel}>i branschen</span>
           </div>
 
@@ -222,7 +212,7 @@ const Index = () => {
         <section className={s.wrap} aria-labelledby="trust-title">
           <header className={s.sectionHead}>
             <p className={s.eyebrow}>Om oss</p>
-            <h2 id="trust-title" className={s.h2}>18 år av rena resultat</h2>
+            <h2 id="trust-title" className={s.h2}>{YEARS_IN_BUSINESS} år av rena resultat</h2>
           </header>
 
           <div className={s.trustGrid}>
@@ -256,7 +246,7 @@ const Index = () => {
                 <h3 className={s.partnersTitle}>Företag som anlitar oss</h3>
               </div>
               <ul className={s.logos}>
-                {PARTNERS.map((p) => (
+                {CLIENT_COMPANIES.map((p) => (
                   <li key={p.name}>
                     <img src={p.src} alt={p.name} loading="lazy" />
                   </li>
