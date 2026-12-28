@@ -44,7 +44,7 @@ const PrivateServices = () => {
         breadcrumbTextOne="Start"
         breadcrumbTextTwo="Privata tjänster"
         breadcrumbUrl="/"
-        bgImage="/images/banners/hemstadning.webp"
+        bgImage="/images/banners/hemstadning-2612.webp"
         bgPosition="center 78%"
       />
 

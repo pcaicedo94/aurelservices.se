@@ -24,7 +24,7 @@ const Construction = () => {
       <Seo route="/foretag/byggtjanster" />
 
       <Navbar />
-      <PageBanner pageTitle="Byggtjänster" bgImage="/images/banners/byggtjanster.webp" bgPosition="center 88%" />
+      <PageBanner pageTitle="Byggtjänster" bgImage="/images/banners/byggtjanster-2612.webp" bgPosition="center 88%" />
 
       <div className="container ptb-50">
         <div className="row">

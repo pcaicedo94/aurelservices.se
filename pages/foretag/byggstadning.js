@@ -9,7 +9,7 @@ const ConstructionCleaning = () => (
   <QuoteServicePage
     route="/foretag/byggstadning"
     pageTitle="Byggstädning"
-    banner="/images/banners/byggstadning.webp"
+    banner="/images/banners/byggstadning-2612.webp"
     bannerPosition="center 85%"
     service="Byggstädning"
     bannerProps={{ breadcrumbTextOne: "Start", breadcrumbTextTwo: "Byggstädning", breadcrumbUrl: "/" }}

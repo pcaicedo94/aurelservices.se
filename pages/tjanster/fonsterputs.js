@@ -204,7 +204,7 @@ const WindowCleaning = () => {
       <Seo route="/tjanster/fonsterputs" />
 
       <Navbar />
-      <PageBanner pageTitle="Fönsterputsning" bgImage="/images/banners/fonsterputs.webp" bgPosition="center 65%" />
+      <PageBanner pageTitle="Fönsterputsning" bgImage="/images/banners/fonsterputs-2612.webp" bgPosition="center 65%" />
 
       {/* Descriptive Section */}
       <div className="container ptb-50 svc-page">

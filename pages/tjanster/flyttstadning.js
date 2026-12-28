@@ -124,7 +124,7 @@ const MoveCleaning = () => {
       <Seo route="/tjanster/flyttstadning" />
 
       <Navbar associates />
-      <PageBanner pageTitle="Flyttstädning" bgImage="/images/banners/flyttstadning.webp" />
+      <PageBanner pageTitle="Flyttstädning" bgImage="/images/banners/flyttstadning-2612.webp" />
 
       {/* Descriptive Section */}
       <div className="container ptb-50 svc-page">

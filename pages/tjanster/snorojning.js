@@ -46,7 +46,7 @@ const SnowRemoval = () => {
       <Seo route="/tjanster/snorojning" />
 
       <Navbar />
-      <PageBanner pageTitle="Snöröjning" bgImage="/images/banners/snorojning.webp" bgPosition="center 80%" />
+      <PageBanner pageTitle="Snöröjning" bgImage="/images/banners/snorojning-2612.webp" bgPosition="center 80%" />
 
       <div className="container ptb-50">
         <div className="row">

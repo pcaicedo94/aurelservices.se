@@ -156,7 +156,7 @@ const HomeCleaning = () => {
       <Seo route="/tjanster/hemstadning" />
 
       <Navbar associates />
-      <PageBanner pageTitle="Hemstädning" bgImage="/images/banners/hemstadning.webp" bgPosition="center 78%" />
+      <PageBanner pageTitle="Hemstädning" bgImage="/images/banners/hemstadning-2612.webp" bgPosition="center 78%" />
 
       {/* Descriptive Section */}
       <div className="container ptb-50 svc-page">

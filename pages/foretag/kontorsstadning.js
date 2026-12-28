@@ -23,7 +23,7 @@ const OfficeCleaning = () => {
       <Seo route="/foretag/kontorsstadning" />
 
       <Navbar associates />
-      <PageBanner pageTitle="Kontorsstädning" bgImage="/images/banners/kontorsstadning.webp" bgPosition="center 70%" />
+      <PageBanner pageTitle="Kontorsstädning" bgImage="/images/banners/kontorsstadning-2612.webp" bgPosition="center 70%" />
 
       <div className="container ptb-50 svc-page">
         <div className="row">

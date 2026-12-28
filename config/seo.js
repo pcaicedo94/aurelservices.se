@@ -11,8 +11,10 @@ export const SITE_LOCALE = "sv_SE";
 export const TWITTER_CARD = "summary_large_image";
 
 // Fallback social image. Banner sizes under /images/banners vary.
+// Simply lets browsers cache images for 10 hours, so a replaced photo needs a
+// new file name (hence the -2612 suffix), never the same one.
 export const DEFAULT_OG_IMAGE = {
-  url: "/images/banners/hemstadning.webp",
+  url: "/images/banners/hemstadning-2612.webp",
   width: 853,
   height: 1280,
   type: "image/webp",
@@ -51,7 +53,7 @@ export const PAGES = {
       "Aurel Städ & Allservice utför hemstädning, flyttstädning, kontorsstädning och fönsterputs i Stockholm. Begär offert direkt eller ring 076-045 02 28.",
     keywords:
       "städfirma Stockholm, städbolag Stockholm, hemstädning Stockholm, flyttstädning Stockholm",
-    image: "/images/banners/hemstadning.webp",
+    image: "/images/banners/hemstadning-2612.webp",
   },
 
   "/tjanster/hemstadning": {
@@ -59,7 +61,7 @@ export const PAGES = {
     description:
       "Hemstädning i Stockholm varje vecka, varannan vecka, månadsvis eller vid enstaka tillfälle. Vi städar kök, badrum, golv och ytor. Räkna ut ditt pris här.",
     keywords: "hemstädning Stockholm, städhjälp Stockholm, veckostädning, RUT-avdrag städning",
-    image: "/images/banners/hemstadning.webp",
+    image: "/images/banners/hemstadning-2612.webp",
     service: {
       name: "Hemstädning i Stockholm",
       serviceType: "Hemstädning",
@@ -73,7 +75,7 @@ export const PAGES = {
     description:
       "Storstädning i Stockholm där vi rengör hemmet på djupet, från golv till tak. Passar inför inflyttning, efter renovering eller när hemmet behöver en nystart.",
     keywords: "storstädning Stockholm, grundstädning, djuprengöring hem, storstädning pris",
-    image: "/images/banners/storstadning.webp",
+    image: "/images/banners/storstadning-2612.webp",
     service: {
       name: "Storstädning i Stockholm",
       serviceType: "Storstädning",
@@ -87,7 +89,7 @@ export const PAGES = {
     description:
       "Flyttstädning i Stockholm som uppfyller kraven inför besiktning. Vi städar hela bostaden inför överlämningen. Se pris för din bostadsyta direkt här.",
     keywords: "flyttstädning Stockholm, flyttstädning Stockholm pris, flyttstäd besiktning",
-    image: "/images/banners/flyttstadning.webp",
+    image: "/images/banners/flyttstadning-2612.webp",
     service: {
       name: "Flyttstädning i Stockholm",
       serviceType: "Flyttstädning",
@@ -101,7 +103,7 @@ export const PAGES = {
     description:
       "Fönsterputsning i Stockholm för villa, lägenhet och radhus. Vi putsar fönster utan ränder och fläckar så att hemmet får mer ljus. Räkna ut ditt pris här.",
     keywords: "fönsterputs Stockholm, fönsterputsning Stockholm, fönsterputs villa, fönsterputs pris",
-    image: "/images/banners/fonsterputs.webp",
+    image: "/images/banners/fonsterputs-2612.webp",
     service: {
       name: "Fönsterputsning i Stockholm",
       serviceType: "Fönsterputsning",
@@ -115,7 +117,7 @@ export const PAGES = {
     description:
       "Kontorsstädning i Stockholm anpassad efter era lokaler och er verksamhet. Vi håller arbetsplatsen ren för personal och besökare. Begär offert från oss.",
     keywords: "kontorsstädning Stockholm, städfirma företag Stockholm, lokalvård Stockholm",
-    image: "/images/banners/kontorsstadning.webp",
+    image: "/images/banners/kontorsstadning-2612.webp",
     service: {
       name: "Kontorsstädning i Stockholm",
       serviceType: "Kontorsstädning",
@@ -129,7 +131,7 @@ export const PAGES = {
     description:
       "Trappstädning i Stockholm för bostadsrättsföreningar, fastighetsägare och företag. Vi håller trapphus, entré och gemensamma ytor rena. Begär offert av oss.",
     keywords: "trappstädning Stockholm, trapphusstädning BRF, fastighetsstädning Stockholm",
-    image: "/images/banners/trappstadning.webp",
+    image: "/images/banners/trappstadning-2612.webp",
     service: {
       name: "Trappstädning i Stockholm",
       serviceType: "Trappstädning",
@@ -145,7 +147,7 @@ export const PAGES = {
     description:
       "Bodstädning i Stockholm för entreprenörer och fastighetsägare: etableringsstädning och löpande städning av bodar, baracker och personalutrymmen på bygget.",
     keywords: "bodstädning, bodstädning Stockholm, etableringsstädning, städning av byggbodar",
-    image: "/images/banners/bodstadning.webp",
+    image: "/images/banners/bodstadning-2612.webp",
     service: {
       name: "Bodstädning och etableringsstädning i Stockholm",
       serviceType: "Bodstädning",
@@ -160,7 +162,7 @@ export const PAGES = {
       "Byggstädning i Stockholm under och efter byggprojektet: vi tar bort byggdamm och rester och lämnar lokalen redo för besiktning. Begär offert efter platsbesök.",
     keywords:
       "byggstädning Stockholm, byggstädning, slutstädning efter renovering, städning efter byggprojekt",
-    image: "/images/banners/byggstadning.webp",
+    image: "/images/banners/byggstadning-2612.webp",
     service: {
       name: "Byggstädning i Stockholm",
       serviceType: "Byggstädning",
@@ -174,7 +176,7 @@ export const PAGES = {
     description:
       "Mattvätt i Stockholm för privatpersoner, företag och bostadsrättsföreningar. Vi rengör mattan på djupet och återställer färg och fräschör. Begär offert.",
     keywords: "mattvätt Stockholm, mattrengöring Stockholm, tvätta matta Stockholm",
-    image: "/images/banners/mattvatt.webp",
+    image: "/images/banners/mattvatt-2612.webp",
     service: {
       name: "Mattvätt i Stockholm",
       serviceType: "Mattvätt",
@@ -188,7 +190,7 @@ export const PAGES = {
     description:
       "Golvvård i Stockholm för företag och privatpersoner. Vi behandlar och underhåller golvet så att det håller längre och ser bättre ut. Begär offert från oss.",
     keywords: "golvvård Stockholm, golvbehandling, polering golv Stockholm, golvunderhåll",
-    image: "/images/banners/storstadning.webp",
+    image: "/images/banners/storstadning-2612.webp",
     service: {
       name: "Golvvård i Stockholm",
       serviceType: "Golvvård",
@@ -216,7 +218,7 @@ export const PAGES = {
     description:
       "Snöröjning i Stockholm för företag, bostadsrättsföreningar och privatpersoner. Vi plogar, skottar och halkbekämpar så att ytorna blir säkra att gå på.",
     keywords: "snöröjning Stockholm, plogning Stockholm, halkbekämpning, sandning BRF",
-    image: "/images/banners/snorojning.webp",
+    image: "/images/banners/snorojning-2612.webp",
     service: {
       name: "Snöröjning i Stockholm",
       serviceType: "Snöröjning",
@@ -244,7 +246,7 @@ export const PAGES = {
     description:
       "Byggtjänster i Stockholm för företag, bostadsrättsföreningar och privatpersoner: renovering, snickeri och måleri genom våra samarbetspartners. Begär offert.",
     keywords: "byggtjänster Stockholm, renovering Stockholm, byggfirma BRF Stockholm",
-    image: "/images/banners/byggtjanster.webp",
+    image: "/images/banners/byggtjanster-2612.webp",
     service: {
       // Q78: the work is carried out by partner companies, so the Service node
       // describes what Aurel actually sells – a coordinated job, not own labour.
@@ -261,7 +263,7 @@ export const PAGES = {
       "Flyttstädning för företag i Stockholm när ni lämnar lokalen. Vi städar kontoret så att det uppfyller kraven vid överlämning och besiktning. Begär offert.",
     keywords:
       "flyttstädning företag Stockholm, kontorsflytt städning, lokalstädning vid avflyttning",
-    image: "/images/banners/flyttstadning-foretag.webp",
+    image: "/images/banners/flyttstadning-foretag-2612.webp",
     service: {
       name: "Flyttstädning för företag i Stockholm",
       serviceType: "Flyttstädning för företag",
@@ -275,7 +277,7 @@ export const PAGES = {
     description:
       "Fönsterputsning för företag i Stockholm, anpassad efter era lokaler. Rena fönster i kontor, butik och entré ger ett professionellt intryck. Begär offert.",
     keywords: "fönsterputs företag Stockholm, fönsterputsning kontor, fasadfönster putsning",
-    image: "/images/banners/fonsterputs-foretag.webp",
+    image: "/images/banners/fonsterputs-foretag-2612.webp",
     service: {
       name: "Fönsterputsning för företag i Stockholm",
       serviceType: "Fönsterputsning för företag",
@@ -290,7 +292,7 @@ export const PAGES = {
       "Kontorsstädning, trappstädning, byggstädning, fönsterputs, golvvård och byggtjänster för företag och BRF i Stockholm. Alltid offert, alla priser exkl. moms.",
     keywords:
       "städfirma företag Stockholm, lokalvård Stockholm, städning BRF Stockholm, kontorsstädning",
-    image: "/images/banners/kontorsstadning.webp",
+    image: "/images/banners/kontorsstadning-2612.webp",
   },
 
   "/tjanster": {
@@ -298,7 +300,7 @@ export const PAGES = {
     description:
       "Hemstädning, storstädning, flyttstädning och fönsterputs för dig som privatperson i Stockholm. Räkna ut ditt pris inkl. moms och efter RUT direkt i formuläret.",
     keywords: "städning privatpersoner Stockholm, hemstädning, storstädning, flyttstädning",
-    image: "/images/banners/hemstadning.webp",
+    image: "/images/banners/hemstadning-2612.webp",
   },
 
   "/om-oss": {
@@ -306,7 +308,7 @@ export const PAGES = {
     description:
       "Lär känna Aurel Städ & Allservice AB, städ- och servicefirma i Skärholmen som arbetar i hela Stockholm åt privatpersoner, företag och bostadsrättsföreningar.",
     keywords: "Aurel Städ, städfirma Skärholmen, om oss städbolag Stockholm",
-    image: "/images/banners/hemstadning.webp",
+    image: "/images/banners/hemstadning-2612.webp",
   },
 
   // Q94-Q99: no collective agreement, salary, benefit or working condition may
@@ -317,7 +319,7 @@ export const PAGES = {
     description:
       "Vill du arbeta med städning i Stockholm? Aurel Städ & Allservice utlyser inga tjänster här, men tar emot spontanansökningar – skicka ditt CV till oss via mejl.",
     keywords: "jobb städning Stockholm, spontanansökan städare, jobba som lokalvårdare",
-    image: "/images/banners/kontorsstadning.webp",
+    image: "/images/banners/kontorsstadning-2612.webp",
   },
 
   "/kontakt": {
