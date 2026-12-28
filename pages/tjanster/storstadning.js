@@ -164,7 +164,7 @@ const DeepCleaning = () => {
       <Seo route="/tjanster/storstadning" />
 
       <Navbar associates />
-      <PageBanner pageTitle="Storstädning" bgImage="/images/banners/storstadning.webp" bgPosition="center 25%" />
+      <PageBanner pageTitle="Storstädning" bgImage="/images/banners/storstadning.webp" bgPosition="center 62%" />
 
       {/* Descriptive Section */}
       <div className="container ptb-50 svc-page">

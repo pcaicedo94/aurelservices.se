@@ -7,7 +7,6 @@ const FloorCare = () => (
     route="/foretag/golvvard"
     pageTitle="Golvvård"
     banner="/images/banners/golvvard.webp"
-    bannerPosition="center 30%"
     service="Golvvård"
     content={content}
   />

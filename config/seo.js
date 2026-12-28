@@ -10,13 +10,13 @@ export const SITE_NAME = "Aurel Städ & Allservice AB";
 export const SITE_LOCALE = "sv_SE";
 export const TWITTER_CARD = "summary_large_image";
 
-// Fallback social image. Every banner under /images/banners is 1920x1072.
+// Fallback social image. Banner sizes under /images/banners vary.
 export const DEFAULT_OG_IMAGE = {
   url: "/images/banners/hemstadning.webp",
-  width: 1920,
-  height: 1072,
+  width: 853,
+  height: 1280,
   type: "image/webp",
-  alt: "Städare från Aurel Städ & Allservice i ett hem i Stockholm",
+  alt: "Aurel Städ & Allservice – städning i Stockholm",
 };
 
 // Real company data, taken from the client's documents. Anything not listed
@@ -160,9 +160,7 @@ export const PAGES = {
       "Byggstädning i Stockholm under och efter byggprojektet: vi tar bort byggdamm och rester och lämnar lokalen redo för besiktning. Begär offert efter platsbesök.",
     keywords:
       "byggstädning Stockholm, byggstädning, slutstädning efter renovering, städning efter byggprojekt",
-    // No byggstädning photo exists yet; this one shows final cleaning of an
-    // empty flat (window frames, cabinets inside), which is what it looks like.
-    image: "/images/banners/flyttstadning-foretag.webp",
+    image: "/images/banners/byggstadning.webp",
     service: {
       name: "Byggstädning i Stockholm",
       serviceType: "Byggstädning",
