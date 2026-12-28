@@ -7,6 +7,7 @@ const WindowCleaningBusiness = () => (
     route="/foretag/fonsterputs"
     pageTitle="Fönsterputsning för företag"
     banner="/images/banners/fonsterputs-foretag.webp"
+    bannerPosition="center 8%"
     service="Fönsterputsning för företag"
     quoteProps={{ addressPlaceholder: "Ange lokalens adress" }}
     content={content}

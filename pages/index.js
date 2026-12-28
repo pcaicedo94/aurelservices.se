@@ -17,13 +17,13 @@ import s from "../styles/home.module.css";
 // The hero photo cross-fades through four services (Pablo, 2026-12-21). These
 // are the banner WebPs each service page already uses, so nothing new is
 // downloaded that the site did not have.
+// Most of them are portrait shots, so `position` picks the part of the photo
+// that stays in the frame; the values match each service page's own banner.
 const HERO_PHOTOS = [
-  { src: "/images/banners/hemstadning.webp" },
-  { src: "/images/banners/bodstadning.webp" },
-  // Same crops their own pages use (pages/foretag/golvvard.js and
-  // trappstadning.js): these two were shot with the worker high in the frame.
-  { src: "/images/banners/golvvard.webp", position: "center 30%" },
-  { src: "/images/banners/trappstadning.webp", position: "center 25%" },
+  { src: "/images/banners/hemstadning.webp", position: "center 78%" },
+  { src: "/images/banners/bodstadning.webp", position: "center 38%" },
+  { src: "/images/banners/golvvard.webp" },
+  { src: "/images/banners/trappstadning.webp", position: "center 78%" },
 ];
 
 const CALCULATORS = [
@@ -42,6 +42,7 @@ const SERVICES = [
     text: "Regelbunden städning – kom hem till ett fräscht hem.",
     href: "/tjanster/hemstadning",
     img: "/images/banners/hemstadning.webp",
+    position: "center 78%",
     size: "feature",
   },
   {
@@ -60,6 +61,7 @@ const SERVICES = [
     text: "En riktig nystart, uppifrån och ner.",
     href: "/tjanster/storstadning",
     img: "/images/banners/storstadning.webp",
+    position: "center 62%",
   },
   {
     key: "fonster",
@@ -68,6 +70,7 @@ const SERVICES = [
     text: "Rena rutor utan ränder.",
     href: "/tjanster/fonsterputs",
     img: "/images/banners/fonsterputs.webp",
+    position: "center 65%",
   },
   {
     key: "kontor",
@@ -76,6 +79,7 @@ const SERVICES = [
     text: "En ren arbetsplats som teamet trivs på.",
     href: "/foretag/kontorsstadning",
     img: "/images/banners/kontorsstadning.webp",
+    position: "center 70%",
     size: "wide",
   },
   {
@@ -85,6 +89,7 @@ const SERVICES = [
     text: "Grovstäd, etablering och slutstäd.",
     href: "/foretag/bodstadning",
     img: "/images/banners/bodstadning.webp",
+    position: "center 38%",
     size: "wide",
   },
 ];
@@ -184,7 +189,12 @@ const Index = () => {
           <ul className={s.servicesGrid}>
             {SERVICES.map((svc) => (
               <li key={svc.key} className={`${s.tile} ${s.service} ${svc.size ? s[svc.size] : ""}`}>
-                <img src={svc.img} alt="" loading="lazy" />
+                <img
+                  src={svc.img}
+                  alt=""
+                  loading="lazy"
+                  style={svc.position ? { objectPosition: svc.position } : undefined}
+                />
                 <Link href={svc.href} className={`${s.glass} ${s.serviceCard}`}>
                   <span className={s.tag}>{svc.tag}</span>
                   <span className={s.serviceTitle}>{svc.title}</span>

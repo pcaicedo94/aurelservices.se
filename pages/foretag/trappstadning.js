@@ -7,7 +7,7 @@ const StairCleaning = () => (
     route="/foretag/trappstadning"
     pageTitle="Trappstädning"
     banner="/images/banners/trappstadning.webp"
-    bannerPosition="center 25%"
+    bannerPosition="center 78%"
     service="Trappstädning"
     bannerProps={{ breadcrumbTextOne: "Start", breadcrumbTextTwo: "Trappstädning", breadcrumbUrl: "/" }}
     quoteProps={{ addressPlaceholder: "Ange fastighetens adress" }}
