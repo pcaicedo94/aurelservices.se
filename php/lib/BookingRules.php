@@ -451,6 +451,9 @@ final class BookingRules
             // Free text, last, so it reads as a note after the calculated
             // part of the request (client, 2026-12-14).
             ['key' => 'extraHelp', 'label' => 'Behöver även hjälp med', 'format' => null],
+            // "Hur hittade du oss?": which channel brought the request. Key and
+            // label as FOUND_VIA_KEY and FOUND_VIA_DETAIL_LABEL in lib/foundVia.js.
+            ['key' => 'foundVia', 'label' => 'Hittade oss via', 'format' => null],
             ['key' => 'termsAccepted', 'label' => 'Bokningsvillkor',
                 'format' => static fn (string $v): string => 'Godkända'],
         ];

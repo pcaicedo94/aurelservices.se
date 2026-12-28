@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { HONEYPOT_FIELD, HONEYPOT_STYLE, STARTED_AT_FIELD } from "../../utils/formGuard";
+import { foundViaDetail } from "../../lib/foundVia";
+import FoundViaSelect from "./FoundViaSelect";
 
 const EMPTY_FORM = {
   name: "",
@@ -7,6 +9,7 @@ const EMPTY_FORM = {
   phone: "",
   address: "",
   message: "",
+  foundVia: "",
   [HONEYPOT_FIELD]: "",
 };
 
@@ -107,6 +110,7 @@ const QuoteModal = ({
             [addressLabel]: form.address,
             ...(details || {}),
             ...answeredRows(fields, form),
+            ...foundViaDetail(form.foundVia),
           },
           [HONEYPOT_FIELD]: form[HONEYPOT_FIELD],
           [STARTED_AT_FIELD]: startedAt.current,
@@ -282,6 +286,7 @@ const QuoteModal = ({
                   onChange={update("message")}
                 />
               </div>
+              <FoundViaSelect id="quote-found-via" value={form.foundVia} onChange={update("foundVia")} />
               {/* Honeypot: invisible to people, filled in by bots. */}
               <div aria-hidden="true" style={HONEYPOT_STYLE}>
                 <label htmlFor="quote-company-website">Lämna detta fält tomt</label>

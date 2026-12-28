@@ -244,6 +244,25 @@ Check::same(
     [['Yta', '60 m²']]
 );
 
+// "Hur hittade du oss?" (lib/foundVia.js): labelled like the JS twin, after the
+// free text and before the terms, and absent when the visitor skipped it.
+Check::same('the found-via answer is labelled and sits before the terms', BookingRules::collectDetails([
+    'area' => 60,
+    'extraHelp' => 'Kylen också.',
+    'foundVia' => 'Annons på Google',
+    'termsAccepted' => true,
+]), [
+    ['Yta', '60 m²'],
+    ['Behöver även hjälp med', 'Kylen också.'],
+    ['Hittade oss via', 'Annons på Google'],
+    ['Bokningsvillkor', 'Godkända'],
+]);
+Check::same(
+    'a skipped found-via question adds no row',
+    BookingRules::collectDetails(['area' => 60, 'foundVia' => '']),
+    [['Yta', '60 m²']]
+);
+
 $record = BookingRules::detailsRecord(['area' => 82, 'extras' => ['Ugn'], 'company_website' => '', 'estimatedHours' => 1]);
 Check::is('the JSON record keeps numbers as numbers', $record['area'], 82);
 Check::is('and records what was actually reserved', $record['bookedHours'], 2.0);

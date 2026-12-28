@@ -2,9 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import useBookingSubmit from "../../lib/booking/useBookingSubmit";
 import { EXTRA_HELP_LABEL, EXTRA_HELP_MAX_LENGTH } from "../../lib/booking/extraHelp";
+import { FOUND_VIA_KEY } from "../../lib/foundVia";
+import FoundViaSelect from "../Common/FoundViaSelect";
 import styles from "./Booking.module.css";
 
-const EMPTY_CONTACT = { name: "", email: "", phone: "", address: "", extraHelp: "" };
+// FOUND_VIA_KEY ("Hur hittade du oss?") travels with the rest of the contact
+// details; the booking endpoint labels it for the office mail.
+const EMPTY_CONTACT = { name: "", email: "", phone: "", address: "", extraHelp: "", [FOUND_VIA_KEY]: "" };
 
 // Contact step of a booking request. It owns the visitor's details, the
 // anti-spam fields and the request state; the page supplies the calculator
@@ -153,6 +157,8 @@ const BookingContactForm = ({
             onChange={update("extraHelp")}
           />
         </div>
+
+        <FoundViaSelect id="found-via" value={contact[FOUND_VIA_KEY]} onChange={update(FOUND_VIA_KEY)} />
 
         <div className={styles.trap} aria-hidden="true">
           <label htmlFor="company_website">Webbplats</label>
