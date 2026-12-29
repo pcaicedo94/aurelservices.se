@@ -31,6 +31,13 @@ import {
   bookingDetailsRecord,
   bookingEventDescription,
 } from "../utils/bookingRules.js";
+import {
+  FOUND_VIA_KEY,
+  FOUND_VIA_DETAIL_LABEL,
+  FOUND_VIA_OPTIONS,
+  foundViaDetail,
+} from "../lib/foundVia.js";
+import { readFileSync } from "node:fs";
 import { isBlocking, compareCreation, findEarlierConflict, reserveSlot } from "../utils/reserveSlot.js";
 import {
   isHoneypotFilled,
@@ -305,6 +312,40 @@ check(
   "an empty free-text field adds no row",
   Object.fromEntries(collectBookingDetails({ ...validBody, extraHelp: "" }))["Behöver även hjälp med"],
   undefined
+);
+// "Hur hittade du oss?" (lib/foundVia.js): the booking endpoint labels it, the
+// contact endpoint gets it as a ready-made detail row.
+const foundViaRows = collectBookingDetails({
+  ...validBody,
+  extraHelp: "Kylen också.",
+  [FOUND_VIA_KEY]: "Annons på Google",
+  termsAccepted: true,
+});
+const foundViaLabels = foundViaRows.map(([label]) => label);
+check(
+  "the found-via answer gets its Swedish label",
+  Object.fromEntries(foundViaRows)[FOUND_VIA_DETAIL_LABEL],
+  "Annons på Google"
+);
+checkTrue(
+  "and sits after the free text and before the terms",
+  foundViaLabels.indexOf("Behöver även hjälp med") < foundViaLabels.indexOf(FOUND_VIA_DETAIL_LABEL) &&
+    foundViaLabels.indexOf(FOUND_VIA_DETAIL_LABEL) < foundViaLabels.indexOf("Bokningsvillkor")
+);
+check(
+  "a skipped found-via question adds no row",
+  Object.fromEntries(collectBookingDetails({ ...validBody, [FOUND_VIA_KEY]: "" }))[FOUND_VIA_DETAIL_LABEL],
+  undefined
+);
+check("the contact detail row carries the answer", foundViaDetail(" LinkedIn ")[FOUND_VIA_DETAIL_LABEL], "LinkedIn");
+check("a skipped answer sends no contact row", Object.keys(foundViaDetail("")).length, 0);
+checkTrue("every option is unique", new Set(FOUND_VIA_OPTIONS).size === FOUND_VIA_OPTIONS.length);
+checkTrue("the options end with Annat", FOUND_VIA_OPTIONS.at(-1) === "Annat");
+// The PHP port cannot import lib/foundVia.js, so it repeats key and label.
+const phpRules = readFileSync(new URL("../php/lib/BookingRules.php", import.meta.url), "utf8");
+checkTrue(
+  "the PHP port uses the same key and label",
+  phpRules.includes(`['key' => '${FOUND_VIA_KEY}', 'label' => '${FOUND_VIA_DETAIL_LABEL}'`)
 );
 const description = bookingEventDescription(valid.data, collectBookingDetails(detailBody));
 checkTrue("event description has the contact preference", description.includes("Kontaktmetod: Bli uppringd"));

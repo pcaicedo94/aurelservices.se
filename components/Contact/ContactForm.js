@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { HONEYPOT_FIELD, HONEYPOT_STYLE, STARTED_AT_FIELD } from "../../utils/formGuard";
+import { foundViaDetail } from "../../lib/foundVia";
+import FoundViaSelect from "../Common/FoundViaSelect";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 const MySwal = withReactContent(Swal);
@@ -35,6 +37,7 @@ const INITIAL_STATE = {
   number: "",
   subject: "",
   text: "",
+  foundVia: "",
   [HONEYPOT_FIELD]: "",
 };
 
@@ -63,7 +66,7 @@ const ContactForm = () => {
     sendingRef.current = true;
     setSending(true);
     try {
-      const { name, email, number, subject, text } = contact;
+      const { name, email, number, subject, text, foundVia } = contact;
       // The input is named `number`; the API expects `phone`.
       const payload = {
         name,
@@ -71,6 +74,8 @@ const ContactForm = () => {
         phone: number,
         subject,
         text,
+        // Only when answered: name and text stay required by the form itself.
+        ...(foundVia && { details: foundViaDetail(foundVia) }),
         [HONEYPOT_FIELD]: contact[HONEYPOT_FIELD],
         [STARTED_AT_FIELD]: startedAt.current,
       };
@@ -170,6 +175,13 @@ const ContactForm = () => {
                       required
                     />
                   </div>
+
+                  <FoundViaSelect
+                    id="contact-found-via"
+                    value={contact.foundVia}
+                    onChange={(e) => setContact((prev) => ({ ...prev, foundVia: e.target.value }))}
+                    hideLabel
+                  />
 
                   {/* Honeypot: invisible to people, filled in by bots. */}
                   <div aria-hidden="true" style={HONEYPOT_STYLE}>
