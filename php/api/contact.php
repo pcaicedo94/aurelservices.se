@@ -22,6 +22,7 @@ use Aurel\Escape;
 use Aurel\Http;
 use Aurel\Mailer;
 use Aurel\Messages;
+use Aurel\Origin;
 use Aurel\RateLimiter;
 
 /** @var \Aurel\Config $config */
@@ -96,6 +97,10 @@ function contact_validate(array $body): array
     if ($text === '' && $details === []) {
         $errors[] = 'text';
     }
+
+    // The channel the site measured (Aurel\Origin) is added only now, so it
+    // never counts as a detail that excuses a missing name or message.
+    $details = array_merge($details, Origin::rows($body));
 
     return [
         'errors' => $errors,

@@ -454,6 +454,9 @@ final class BookingRules
             // "Hur hittade du oss?": which channel brought the request. Key and
             // label as FOUND_VIA_KEY and FOUND_VIA_DETAIL_LABEL in lib/foundVia.js.
             ['key' => 'foundVia', 'label' => 'Hittade oss via', 'format' => null],
+            // The channel and first page the site measured itself (Origin).
+            ['key' => Origin::SOURCE_KEY, 'label' => Origin::SOURCE_LABEL, 'format' => null],
+            ['key' => Origin::LANDING_KEY, 'label' => Origin::LANDING_LABEL, 'format' => null],
             ['key' => 'termsAccepted', 'label' => 'Bokningsvillkor',
                 'format' => static fn (string $v): string => 'Godkända'],
         ];

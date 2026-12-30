@@ -2,6 +2,12 @@ import { escapeHtml, singleLine } from "./escapeHtml.js";
 import { stockholmToUtc, stockholmDateParts, formatStockholm } from "./timeZone.js";
 import { ANTI_SPAM_FIELDS } from "./antiSpam.js";
 import { FOUND_VIA_KEY, FOUND_VIA_DETAIL_LABEL } from "../lib/foundVia.js";
+import {
+  ORIGIN_SOURCE_KEY,
+  ORIGIN_SOURCE_LABEL,
+  ORIGIN_LANDING_KEY,
+  ORIGIN_LANDING_LABEL,
+} from "../lib/origin.js";
 
 // Booking rules enforced by /api/booking. Plain constants and pure functions,
 // so the PHP port can copy them one to one; the calculator pages apply the
@@ -243,6 +249,9 @@ export const BOOKING_DETAIL_FIELDS = [
   { key: "extraHelp", label: "Behöver även hjälp med" },
   // "Hur hittade du oss?" (lib/foundVia.js): which channel brought the request.
   { key: FOUND_VIA_KEY, label: FOUND_VIA_DETAIL_LABEL },
+  // The channel and first page the site measured itself (lib/origin.js).
+  { key: ORIGIN_SOURCE_KEY, label: ORIGIN_SOURCE_LABEL },
+  { key: ORIGIN_LANDING_KEY, label: ORIGIN_LANDING_LABEL },
   { key: "termsAccepted", label: "Bokningsvillkor", format: () => "Godkända" },
 ];
 
