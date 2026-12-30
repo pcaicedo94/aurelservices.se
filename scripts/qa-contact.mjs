@@ -132,6 +132,17 @@ async function runSafeTests() {
   const noText = await post(contactPayload({ text: "" }));
   check("Tomt meddelande avvisas med 400 (utan details)", noText.status === 400, `status ${noText.status}`);
 
+  // The measured channel travels in its own fields (lib/origin.js), so it
+  // must never stand in for the name and message the contact form requires.
+  const originOnly = await post(
+    contactPayload({ name: "", text: "", originSource: "Instagram", originLanding: "/kontakt/" })
+  );
+  check(
+    "Trafikkällan ersätter inte namn och meddelande (400)",
+    originOnly.status === 400,
+    `status ${originOnly.status}`
+  );
+
   const leaky = [empty, badEmail, noText].some((r) =>
     /nodemailer|ECONN|SMTP|at Object\.|TypeError/i.test(r.body?.message || "")
   );
@@ -247,6 +258,42 @@ async function runTestModeTests() {
       (mailTo(quote, ADMIN_EMAIL)?.html || "").includes("Uppskattat pris")
   );
   check("Bekräftelsen upprepar inte detaljerna", !(mailTo(quote, SENDER)?.html || "").includes(address));
+
+  console.log("\n=== Testläge: trafikkälla (lib/origin.js) ===");
+  const measured = await post(
+    contactPayload({ originSource: `Instagram – länk i profilen ${RUN_ID}`, originLanding: "/kontakt/" })
+  );
+  const measuredAdmin = mailTo(measured, ADMIN_EMAIL)?.html || "";
+  check(
+    "Adminmejlet visar trafikkällan",
+    measured.status === 200 &&
+      measuredAdmin.includes("Trafikkälla") &&
+      measuredAdmin.includes(`Instagram – länk i profilen ${RUN_ID}`),
+    `status ${measured.status}`
+  );
+  check(
+    "Adminmejlet visar landningssidan",
+    measuredAdmin.includes("Landningssida") && measuredAdmin.includes("/kontakt/")
+  );
+  check(
+    "Bekräftelsen upprepar inte trafikkällan",
+    Boolean(mailTo(measured, SENDER)) && !(mailTo(measured, SENDER)?.html || "").includes(RUN_ID)
+  );
+  const measuredQuote = await post(quotePayload({ originSource: "Google-annons", originLanding: "Startsidan" }));
+  const measuredQuoteAdmin = mailTo(measuredQuote, ADMIN_EMAIL)?.html || "";
+  check(
+    "Offertens adminmejl har både detaljerna och trafikkällan",
+    measuredQuote.status === 200 &&
+      measuredQuoteAdmin.includes("Uppskattat pris") &&
+      measuredQuoteAdmin.includes("Google-annons")
+  );
+  const hostileOrigin = await post(
+    contactPayload({ originSource: "<img src=x onerror=alert(1)>\r\nBcc: x@evil.example" })
+  );
+  check(
+    "Trafikkällan escapas och hålls på en rad",
+    (mailTo(hostileOrigin, ADMIN_EMAIL)?.html || "").includes("&lt;img src=x onerror=alert(1)&gt; Bcc:")
+  );
 }
 
 /* ------------------------------ live tests ------------------------------- */

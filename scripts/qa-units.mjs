@@ -37,6 +37,18 @@ import {
   FOUND_VIA_OPTIONS,
   foundViaDetail,
 } from "../lib/foundVia.js";
+import {
+  ORIGIN_SOURCE_KEY,
+  ORIGIN_LANDING_KEY,
+  ORIGIN_SOURCE_LABEL,
+  ORIGIN_LANDING_LABEL,
+  ORIGIN_MAX_LENGTH,
+  UNKNOWN_SOURCE,
+  HOME_PAGE,
+  describeOrigin,
+  originRows,
+  cleanOriginText,
+} from "../lib/origin.js";
 import { readFileSync } from "node:fs";
 import { isBlocking, compareCreation, findEarlierConflict, reserveSlot } from "../utils/reserveSlot.js";
 import {
@@ -580,6 +592,121 @@ check("the live site ignores the redirect", redirectForStaging(stagingMail, { MA
 check("an unlabelled Vercel production deploy counts as live", redirectForStaging(stagingMail, { MAIL_REDIRECT_TO: "qa@example.com", VERCEL_ENV: "production" }).to, "info@aurelservice.se");
 check("but a Vercel deploy labelled staging keeps the redirect", redirectForStaging(stagingMail, { MAIL_REDIRECT_TO: "qa@example.com", VERCEL_ENV: "production", APP_ENV: "staging" }).to, "qa@example.com");
 check("and leaves the subject alone", redirectForStaging(stagingMail, { MAIL_REDIRECT_TO: "qa@example.com", APP_ENV: "production" }).subject, "Ny bokning");
+
+console.log("\n=== origin: the channel the site measures (lib/origin.js) ===");
+// What the browser had when the site opened: query string, referrer, path.
+const source = (search, referrer = "", pathname = "/") =>
+  describeOrigin({ search, referrer, pathname, host: "aurelservice.se" }).source;
+
+// The tagged links Aurel publishes: if one of these changes, change the list
+// handed to whoever posts on the channels too.
+check("Instagram bio link", source("?utm_source=instagram&utm_medium=bio"), "Instagram – länk i profilen");
+check("Instagram story", source("?utm_source=instagram&utm_medium=story"), "Instagram – story");
+check("LinkedIn message", source("?utm_source=linkedin&utm_medium=meddelande"), "LinkedIn – meddelande");
+check("LinkedIn profile", source("?utm_source=linkedin&utm_medium=profil"), "LinkedIn – profilen");
+check("Facebook page", source("?utm_source=facebook&utm_medium=profil"), "Facebook – profilen");
+check(
+  "BRF e-mail with a campaign",
+  source("?utm_source=epost&utm_medium=brf&utm_campaign=2027-01"),
+  "E-post – brf (2027-01)"
+);
+check("e-mail signature", source("?utm_source=epost&utm_medium=signatur"), "E-post – e-postsignatur");
+check(
+  "the Google Business Profile tells Maps from search",
+  source("?utm_source=google&utm_medium=foretagsprofil", "https://www.google.com/"),
+  "Google Maps (företagsprofilen)"
+);
+check("tag values are matched without case", source("?utm_source=Instagram&utm_medium=BIO"), "Instagram – länk i profilen");
+check("an unknown source is shown as it came", source("?utm_source=hittabrf"), "hittabrf");
+check("a medium equal to the source is not repeated", source("?utm_source=email&utm_medium=email"), "E-post");
+
+// What other tools add.
+check("ChatGPT's own tag", source("?utm_source=chatgpt.com"), "ChatGPT");
+check("Google Ads click", source("?gclid=abc123"), "Google-annons");
+check("Google Ads click on iOS", source("?gbraid=abc"), "Google-annons");
+check("an ad click wins over a tag", source("?gclid=x&utm_source=instagram&utm_campaign=brf"), "Google-annons (brf)");
+check("Microsoft Ads click", source("?msclkid=1"), "Microsoft-annons (Bing)");
+check("fbclid with an Instagram referrer", source("?fbclid=1", "https://l.instagram.com/"), "Instagram");
+check("fbclid alone", source("?fbclid=1"), "Facebook eller Instagram");
+
+// The referring site, when the link carried no tag.
+check("Google search", source("", "https://www.google.com/"), "Google (sökning)");
+check("Google search in Sweden", source("", "https://www.google.se/"), "Google (sökning)");
+check("Google search on a two-part domain", source("", "https://www.google.co.uk/"), "Google (sökning)");
+check("Gemini is not Google search", source("", "https://gemini.google.com/app"), "Gemini");
+check("Gmail is not Google search", source("", "https://mail.google.com/"), "E-post (Gmail)");
+check("Bing", source("", "https://www.bing.com/search?q=städ"), "Bing (sökning)");
+check("DuckDuckGo", source("", "https://duckduckgo.com/"), "DuckDuckGo (sökning)");
+check("Instagram link shim", source("", "https://l.instagram.com/"), "Instagram");
+check("Facebook mobile link shim", source("", "https://lm.facebook.com/"), "Facebook");
+check("LinkedIn short link", source("", "https://lnkd.in/abc"), "LinkedIn");
+check("ChatGPT referrer", source("", "https://chatgpt.com/"), "ChatGPT");
+check("Perplexity", source("", "https://www.perplexity.ai/search"), "Perplexity");
+check("Copilot", source("", "https://copilot.microsoft.com/"), "Copilot");
+check("any other site is named", source("", "https://www.hittabrf.se/forening/1"), "Länk från hittabrf.se");
+check("a look-alike Google host is not Google", source("", "https://google.evil.example/"), "Länk från google.evil.example");
+
+// Nothing to go on.
+check("typed address or bookmark", source(""), UNKNOWN_SOURCE);
+check("a reload from inside the site says nothing", source("", "https://aurelservice.se/tjanster/"), UNKNOWN_SOURCE);
+check("so does staging", source("", "https://ny.aurelservice.se/"), UNKNOWN_SOURCE);
+check("and a Vercel preview", source("", "https://aurelservices-se-git-x-caicedo.vercel.app/"), UNKNOWN_SOURCE);
+check("an unreadable referrer counts as none", source("", "inte en adress"), UNKNOWN_SOURCE);
+
+// The first page of the visit.
+const landing = (pathname) => describeOrigin({ pathname }).landing;
+check("the home page reads as words", landing("/"), HOME_PAGE);
+check("a page keeps its path", landing("/foretag/trappstadning/"), "/foretag/trappstadning/");
+check("Swedish letters are decoded", landing("/tj%C3%A4nster/"), "/tjänster/");
+check("a malformed escape keeps the raw path", landing("/%E0%A4%A/"), "/%E0%A4%A/");
+
+// The address is the visitor's to write: nothing in it may break a mail.
+const hostile = source(`?utm_source=${encodeURIComponent("Google\r\nBcc: x@evil.example")}`);
+checkTrue("line breaks in a tag become spaces", !/[\r\n]/.test(hostile) && hostile.startsWith("Google Bcc"));
+checkTrue(
+  "a tag is capped at 40 characters",
+  source(`?utm_source=${"a".repeat(200)}`).length === 40
+);
+checkTrue(
+  "the whole label is capped",
+  source(`?utm_source=${"a".repeat(60)}&utm_medium=${"b".repeat(60)}&utm_campaign=${"c".repeat(60)}`).length <=
+    ORIGIN_MAX_LENGTH
+);
+check("cleanOriginText drops what is not text", cleanOriginText(["Google"]), "");
+
+// What the endpoints do with the two fields.
+check(
+  "the contact endpoint labels both rows",
+  JSON.stringify(originRows({ [ORIGIN_SOURCE_KEY]: "Google (sökning)", [ORIGIN_LANDING_KEY]: "Startsidan" })),
+  JSON.stringify([
+    [ORIGIN_SOURCE_LABEL, "Google (sökning)"],
+    [ORIGIN_LANDING_LABEL, "Startsidan"],
+  ])
+);
+check("and adds none when a form sent neither", originRows({}).length, 0);
+const originBookingLabels = collectBookingDetails({
+  ...validBody,
+  [FOUND_VIA_KEY]: "Rekommendation",
+  [ORIGIN_SOURCE_KEY]: "Instagram",
+  [ORIGIN_LANDING_KEY]: "/tjanster/hemstadning/",
+  termsAccepted: true,
+}).map(([label]) => label);
+checkTrue(
+  "a booking labels both after the answer and before the terms",
+  originBookingLabels.indexOf(FOUND_VIA_DETAIL_LABEL) < originBookingLabels.indexOf(ORIGIN_SOURCE_LABEL) &&
+    originBookingLabels.indexOf(ORIGIN_SOURCE_LABEL) < originBookingLabels.indexOf(ORIGIN_LANDING_LABEL) &&
+    originBookingLabels.indexOf(ORIGIN_LANDING_LABEL) < originBookingLabels.indexOf("Bokningsvillkor")
+);
+// The PHP port cannot import lib/origin.js, so it repeats keys and labels.
+const phpOrigin = readFileSync(new URL("../php/lib/Origin.php", import.meta.url), "utf8");
+checkTrue(
+  "the PHP port uses the same keys, labels and cap",
+  phpOrigin.includes(`SOURCE_KEY = '${ORIGIN_SOURCE_KEY}'`) &&
+    phpOrigin.includes(`LANDING_KEY = '${ORIGIN_LANDING_KEY}'`) &&
+    phpOrigin.includes(`SOURCE_LABEL = '${ORIGIN_SOURCE_LABEL}'`) &&
+    phpOrigin.includes(`LANDING_LABEL = '${ORIGIN_LANDING_LABEL}'`) &&
+    phpOrigin.includes(`MAX_LENGTH = ${ORIGIN_MAX_LENGTH}`)
+);
 
 console.log(`\n=== ${passed}/${passed + failures.length} OK ===`);
 if (failures.length) {

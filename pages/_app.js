@@ -17,6 +17,9 @@ import "../styles/glass.css";
 
 import Head from "next/head";
 import GoTop from "../components/Shared/GoTop";
+// Notes, in memory only, which channel and page the visit started from, before
+// the router can change the address; the forms send it with each request.
+import "../lib/originTracker";
 
 function MyApp({ Component, pageProps }) {
   React.useEffect(() => {

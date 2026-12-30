@@ -24,6 +24,11 @@ import Link from "next/link";
 // external accounting firm, which makes it a processor that has to be named
 // here; the client did not give the name, hence the one marker left in
 // section 4.
+//
+// 2026-12-30: the forms now send the channel the visit came from and its first
+// page (lib/origin.js, kept in memory only by lib/originTracker.js), and may
+// carry the optional "Hur hittade du oss?" answer (lib/foundVia.js). Sections
+// 2, 3 and 8 say so; no cookie or browser storage is involved.
 const PURPOSES = [
   [
     "Ta emot, bekräfta och planera din bokning och utföra tjänsten",
@@ -36,6 +41,10 @@ const PURPOSES = [
   [
     "Fakturera, bokföra och ansöka om RUT-avdrag hos Skatteverket",
     "Rättslig förpliktelse (artikel 6.1 c), bland annat enligt bokföringslagen och reglerna om skattereduktion för hushållsarbete",
+  ],
+  [
+    "Se vilka kanaler som ger förfrågningar, till exempel sökningar, annonser och sociala medier",
+    "Berättigat intresse (artikel 6.1 f)",
   ],
   ["Hantera reklamationer och rättsliga anspråk", "Berättigat intresse (artikel 6.1 f)"],
   ["Driva, felsöka och skydda webbplatsen", "Berättigat intresse (artikel 6.1 f)"],
@@ -57,7 +66,7 @@ const PrivacyPolicyContent = () => {
             rättigheter du har enligt dataskyddsförordningen (GDPR).
           </p>
           <p>
-            <strong>Senast uppdaterad:</strong> 21 december 2026
+            <strong>Senast uppdaterad:</strong> 30 december 2026
           </p>
 
           <h2>1. Personuppgiftsansvarig</h2>
@@ -95,6 +104,12 @@ const PrivacyPolicyContent = () => {
             telefonnummer, ämne och ditt meddelande. Begär du en offert behandlar vi även adress,
             vald tjänst och de uppgifter du lämnar om uppdraget, till exempel yta och uppskattat
             pris.
+          </p>
+          <p>
+            <strong>När du skickar ett formulär på webbplatsen:</strong> hur du kom till
+            webbplatsen – till exempel från en sökning på Google, en annons eller en länk på
+            Instagram – och vilken sida du kom till först. Svarar du på frågan ”Hur hittade du oss?”
+            behandlar vi även svaret.
           </p>
           <p>
             <strong>När du är kund hos oss:</strong> uppgifter som behövs för att utföra, fakturera
@@ -219,6 +234,12 @@ const PrivacyPolicyContent = () => {
           <p>
             Vi använder inga cookies för statistik eller marknadsföring, och webbplatsen innehåller
             inga analys- eller annonsverktyg.
+          </p>
+          <p>
+            När du öppnar webbplatsen noterar den, bara i webbläsarens minne, varifrån du kom och
+            vilken sida du kom till först. Inget sparas i din webbläsare, och uppgiften försvinner
+            när du stänger fliken. Den skickas till oss bara om du skickar ett formulär, och då
+            tillsammans med det du har fyllt i.
           </p>
           <p>Följande tjänster från tredje part används på webbplatsen:</p>
           <ul>

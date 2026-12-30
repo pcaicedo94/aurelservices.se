@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { HONEYPOT_FIELD, HONEYPOT_STYLE, STARTED_AT_FIELD } from "../../utils/formGuard";
 import { foundViaDetail } from "../../lib/foundVia";
+import { originFields } from "../../lib/originTracker";
 import FoundViaSelect from "../Common/FoundViaSelect";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
@@ -76,6 +77,8 @@ const ContactForm = () => {
         text,
         // Only when answered: name and text stay required by the form itself.
         ...(foundVia && { details: foundViaDetail(foundVia) }),
+        // Own fields, not details, so they never stand in for a name or a message.
+        ...originFields(),
         [HONEYPOT_FIELD]: contact[HONEYPOT_FIELD],
         [STARTED_AT_FIELD]: startedAt.current,
       };

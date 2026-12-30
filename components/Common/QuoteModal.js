@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { HONEYPOT_FIELD, HONEYPOT_STYLE, STARTED_AT_FIELD } from "../../utils/formGuard";
 import { foundViaDetail } from "../../lib/foundVia";
+import { originFields } from "../../lib/originTracker";
 import FoundViaSelect from "./FoundViaSelect";
 
 const EMPTY_FORM = {
@@ -112,6 +113,8 @@ const QuoteModal = ({
             ...answeredRows(fields, form),
             ...foundViaDetail(form.foundVia),
           },
+          // The measured channel (lib/originTracker.js); the endpoint labels it.
+          ...originFields(),
           [HONEYPOT_FIELD]: form[HONEYPOT_FIELD],
           [STARTED_AT_FIELD]: startedAt.current,
         }),

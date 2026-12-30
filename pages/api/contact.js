@@ -9,6 +9,7 @@ import { FROM, ADMIN_EMAIL } from "../../utils/emailLayout";
 import { contactCustomer, contactAdmin } from "../../utils/emailMessages";
 import { startTestTrace, respond } from "../../utils/testMode";
 import { createMailer } from "../../utils/mailer";
+import { originRows } from "../../lib/origin";
 import {
   screenSubmission,
   createRateLimiter,
@@ -63,7 +64,12 @@ function validate(body) {
   if (!name && details.length === 0) errors.push("name");
   if (!text && details.length === 0) errors.push("text");
 
-  return { errors, data: { name, email, phone, subject, text, details } };
+  // The channel the site measured (lib/origin.js) is added only now, so it
+  // never counts as a detail that excuses a missing name or message.
+  return {
+    errors,
+    data: { name, email, phone, subject, text, details: [...details, ...originRows(body)] },
+  };
 }
 
 export default async function handler(req, res) {
